@@ -1,0 +1,9 @@
+# PITT dispatch assistant - 15.071 Project 2
+# Python 3.13. scikit-learn must match the version the PITT model was saved with.
+
+ipykernel
+anthropic>=2.16
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+joblib==1.6.0
