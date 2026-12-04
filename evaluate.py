@@ -84,7 +84,8 @@ def check(result):
     }
 
 
-def evaluate(client=None, model=None, calls=None, verbose=True):
+def evaluate(client=None, model=None, calls=None, verbose=True, out_dir=OUTPUTS):
+    """Run the agent on the sample calls and save the results to out_dir (the tests pass a temporary folder)."""
     sample = load_sample_calls()
     calls = list(calls or sample.index)
     rows, transcripts = [], ["# PITT dispatch assistant: evaluation transcripts\n"]
@@ -117,9 +118,10 @@ def evaluate(client=None, model=None, calls=None, verbose=True):
                            f"What happened: patient waited {row['actual_wait_min']} minutes.\n")
 
     results = pd.DataFrame(rows)
-    OUTPUTS.mkdir(exist_ok=True)
-    results.to_csv(OUTPUTS / "evaluation_results.csv", index=False)
-    (OUTPUTS / "evaluation_transcripts.md").write_text("\n".join(transcripts), encoding="utf-8")
+    out_dir = Path(out_dir)
+    out_dir.mkdir(exist_ok=True)
+    results.to_csv(out_dir / "evaluation_results.csv", index=False)
+    (out_dir / "evaluation_transcripts.md").write_text("\n".join(transcripts), encoding="utf-8")
     return results
 
 

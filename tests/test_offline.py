@@ -8,6 +8,7 @@ end to end. The second proves the evaluation catches wrong answers.
 """
 import json
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -75,14 +76,16 @@ def main():
     assert "upgraded" in tools.call_facts(first)["initial_priority_note"], "call 1 was upgraded from priority 2"
     print("Tools: OK")
 
-    # Agent loop with a well-behaved stand-in: every check should pass
-    good = ev.evaluate(client=StandInModel(True), model="stand-in", verbose=False)
+    # Agent loop with a well-behaved stand-in: every check should pass.
+    # Results go to a temporary folder, so the saved answers in outputs/ are never overwritten.
+    scratch = tempfile.mkdtemp()
+    good = ev.evaluate(client=StandInModel(True), model="stand-in", verbose=False, out_dir=scratch)
     assert good["all_checks_pass"].all(), good[["call_number", "all_checks_pass"]]
     assert set(good["recommended"]) == {"BACKUP", "REVIEW", "STANDARD"}, "sample should cover all three outcomes"
     print(f"Agent loop: OK ({len(good)} calls, {int(good['tool_calls'].sum())} tool calls)")
 
     # Badly behaved stand-in: the checks should catch it on every call
-    bad = ev.evaluate(client=StandInModel(False), model="stand-in", verbose=False)
+    bad = ev.evaluate(client=StandInModel(False), model="stand-in", verbose=False, out_dir=scratch)
     assert not bad["recommendation_matches_rule"].any()
     assert not bad["no_unsupported_numbers"].any()
     assert not bad["cites_retrieved_document"].any()
