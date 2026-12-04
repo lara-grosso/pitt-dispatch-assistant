@@ -23,6 +23,7 @@ except Exception:
     pass
 
 from pitt_agent import run_assistant, make_client  # noqa: E402
+from pitt_tools import DAYS  # noqa: E402
 
 st.set_page_config(page_title="PITT Dispatch Assistant", page_icon="🚑", layout="centered")
 
@@ -58,7 +59,7 @@ except FileNotFoundError:
     st.stop()
 
 options = {
-    f"{row.call_number} — {row.neighborhood}, {row.day_of_week if 'day_of_week' in row else ''} "
+    f"{row.call_number} — {row.neighborhood}, {DAYS[int(row.day_of_week)]} "
     f"{row.hour}:00 ({row.why_chosen})": row.call_number
     for row in sample_calls.itertuples()
 }

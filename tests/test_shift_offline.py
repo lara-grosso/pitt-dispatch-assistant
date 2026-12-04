@@ -1,0 +1,108 @@
+"""Checks for the shift replay and the shift agent that run without an API key.
+
+    python tests/test_shift_offline.py
+
+A stand-in for the language model follows the paced budget rule in shift_replay.py through
+the agent's tools. It proves the replay, the tools and the agent loop work end to end.
+"""
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import shift_agent
+import shift_replay as sr
+
+START = "2026-02-13 16:00"
+
+
+class StandInShiftModel:
+    """Imitates the model through the tools: score, act, log, then a one-line summary."""
+
+    def __init__(self, shift_ref):
+        self.shift_ref = shift_ref
+        self.messages = SimpleNamespace(create=self._create)
+
+    def _create(self, model, max_tokens, system, tools, messages):
+        shift = self.shift_ref[0]
+        brief = json.loads(messages[0]["content"].split("Briefing\n")[1].split("\n\nYour recent")[0])
+        done = [b for m in messages[1:] if m["role"] == "user" for b in m["content"]]
+        if not done:
+            new = [c["call_number"] for c in brief["new_calls"]]
+            return self._tools([("score_calls", {"call_numbers": new})] if new else [])
+        if len(done) == 1 and brief["new_calls"]:
+            scores = json.loads(done[0]["content"])["calls"]
+            uses = []
+            for s in scores:
+                choice = sr.paced_choice(shift, s["call_number"], s["risk_score_percent"] / 100, s["slow_area"])
+                if choice == "backup":
+                    uses.append(("request_backup", {"call_number": s["call_number"],
+                                                    "reason": f"Risk {s['risk_score_percent']}% is an alert."}))
+                elif choice == "review":
+                    uses.append(("flag_for_review", {"call_number": s["call_number"], "reason": "Slow area or close call."}))
+            for w in brief["still_waiting"]:
+                if w["overdue"]:
+                    uses.append(("escalate_overdue", {"call_number": w["call_number"],
+                                                      "reason": f"Waiting {w['waiting_min']} minutes."}))
+            uses.append(("write_log", {"note": f"{len(scores)} new calls; backups left {brief['status']['backups_left']}."}))
+            return self._tools(uses)
+        if not brief["new_calls"] and len(done) == 0:
+            return self._tools([])
+        return SimpleNamespace(content=[SimpleNamespace(type="text", text="Done.")], stop_reason="end_turn")
+
+    def _tools(self, uses):
+        if not uses:
+            # only overdue calls in this briefing
+            return SimpleNamespace(content=[SimpleNamespace(type="text", text="Nothing to do.")], stop_reason="end_turn")
+        blocks = [SimpleNamespace(type="tool_use", id=f"toolu_{i}", name=n, input=a) for i, (n, a) in enumerate(uses)]
+        return SimpleNamespace(content=blocks, stop_reason="tool_use")
+
+
+def main():
+    # The replay never shows the outcome before it happens
+    shift = sr.ShiftReplay(START)
+    brief = shift.advance()
+    text = json.dumps(brief)
+    for hidden in ["actual_late", "actual_wait_min", "risk_score\"", "arrival_time"]:
+        assert hidden not in text, f"{hidden} must not reach the agent"
+    assert "error" in shift.tool_score_calls(["999999999"])["calls"][0], "future calls must be hidden"
+    future = sr.load_stream()
+    future = future[future["time"] > shift.clock + sr.pd.Timedelta(hours=1)].index[0]
+    assert "error" in shift.tool_request_backup(future, "x"), "cannot act on a call that has not arrived"
+    print("Replay hides the future: OK")
+
+    # Budget is enforced by the tool, not by the prompt
+    shift = sr.ShiftReplay(START)
+    while not shift.finished():
+        brief = shift.advance()
+        for c in brief["new_calls"]:
+            shift.tool_request_backup(c["call_number"], "test")
+    assert len([a for a in shift.actions if a.kind == "backup"]) == shift.budget
+    print(f"Budget enforced: OK ({shift.budget} backups)")
+
+    # Full shift through the agent loop with the stand-in model
+    ref = [None]
+    original = sr.ShiftReplay.__post_init__
+
+    def remember(self):
+        original(self)
+        ref[0] = self
+    sr.ShiftReplay.__post_init__ = remember
+    try:
+        shift, ticks = shift_agent.run_shift(START, client=StandInShiftModel(ref), model="stand-in")
+    finally:
+        sr.ShiftReplay.__post_init__ = original
+    report = shift.report()
+    assert report["backups_sent"] <= report["backup_budget"]
+    assert report["slow_area_backups"] >= min(shift.floor, report["backups_sent"])
+    assert shift.log, "the agent should have written log lines"
+    print(f"Agent loop over a 4-hour shift: OK ({len(ticks)} briefings, "
+          f"{sum(len(t['steps']) for t in ticks)} tool calls)")
+    print(json.dumps(report, indent=1))
+    print("\nAll shift checks passed.")
+
+
+if __name__ == "__main__":
+    main()
