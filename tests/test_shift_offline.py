@@ -73,6 +73,16 @@ def main():
     assert "error" in shift.tool_request_backup(future, "x"), "cannot act on a call that has not arrived"
     print("Replay hides the future: OK")
 
+    # Event-driven: each call reaches the agent at the moment it arrives, never later
+    shift = sr.ShiftReplay(START)
+    while not shift.finished():
+        brief = shift.advance()
+        for c in brief["new_calls"]:
+            arrived = sr.load_stream().loc[c["call_number"], "time"]
+            assert arrived == shift.clock, f"call {c['call_number']} shown {shift.clock - arrived} late"
+    assert len(shift.seen) == len(shift._calls())
+    print(f"Every call shown the moment it arrives: OK ({len(shift.seen)} calls)")
+
     # Budget is enforced by the tool, not by the prompt
     shift = sr.ShiftReplay(START)
     while not shift.finished():

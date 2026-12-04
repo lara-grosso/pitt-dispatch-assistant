@@ -1,6 +1,7 @@
 """Shift replay: watch the PITT shift agent run a real 2026 dispatch shift.
 
-Each click moves the clock on 5 minutes. The agent scores the new calls, decides where to
+Each click moves the clock to the next event: a new call, or a call reaching 15 minutes
+without an ambulance. The agent scores the new calls, decides where to
 spend the shift's backup budget, flags calls for review and escalates calls that have waited
 too long. Backup requests wait here for the dispatcher (you) to approve or reject.
 
@@ -26,7 +27,7 @@ except Exception:
 
 from pitt_agent import DEFAULT_MODEL, make_client  # noqa: E402
 from shift_agent import run_tick  # noqa: E402
-from shift_replay import TICK_MIN, ShiftReplay, load_stream  # noqa: E402
+from shift_replay import ShiftReplay, load_stream  # noqa: E402
 
 st.set_page_config(page_title="PITT shift replay", page_icon="🚑", layout="wide")
 KIND_LABEL = {"backup": "BACKUP", "overdue_backup": "OVERDUE", "review": "REVIEW"}
@@ -117,19 +118,19 @@ def step(n_ticks):
         st.error(str(exc))
         st.stop()
     model = os.environ.get("PITT_LLM_MODEL", DEFAULT_MODEL)
-    for _ in range(n_ticks):
-        if shift.finished():
-            break
+    woken = 0
+    while woken < n_ticks and not shift.finished():
         if n_ticks > 1:
             shift.approve_all()   # running ahead: the stand-in dispatcher approves everything
         brief = shift.advance()
-        if shift.needs_agent(brief):
-            with st.spinner(f"Agent working on the {shift.clock:%H:%M} briefing..."):
+        if shift.needs_agent(brief):   # skip marks where the ambulance had already arrived
+            woken += 1
+            with st.spinner(f"Agent working on the {shift.clock:%H:%M:%S} event..."):
                 st.session_state.ticks.append(run_tick(shift, brief, client, model))
 
 
 b1, b2 = st.columns(2)
-if b1.button(f"Next {TICK_MIN} minutes", type="primary", disabled=shift.finished()):
+if b1.button("Next event", type="primary", disabled=shift.finished()):
     step(1)
     st.rerun()
 if b2.button("Run to end of shift (approve everything)", disabled=shift.finished()):

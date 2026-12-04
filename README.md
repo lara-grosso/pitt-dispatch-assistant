@@ -7,7 +7,7 @@ An AI agent that watches a San Francisco Fire Department dispatch shift and deci
 ## Architecture
 
 ```
-replay clock (every 5 min) ──> briefing: new calls, calls still waiting, budget left, recent log
+event: a new call, or a call reaching 15 min ──> briefing: new calls, calls still waiting, budget left, recent log
                                         │
                                         ▼
                           Claude (shift agent, shift_agent.py)
@@ -32,18 +32,18 @@ replay clock (every 5 min) ──> briefing: new calls, calls still waiting, bud
 |---|---|---|---|---|
 | Every PITT alert, no budget | 7.8 | 4.9 | 4.9 | 0 |
 | PITT alerts, first come, until budget runs out | 5.3 | 3.3 | 3.3 | 0 |
-| Written budget rule (pacing, floor, review, overdue) | 5.0 | 3.3 | 5.6 | 1.9 |
+| Written budget rule (pacing, floor, review, overdue) | 5.0 | 3.3 | 5.6 | 3.2 |
 
 - PITT raises about 7.8 alerts per shift against a budget of 6, so someone has to choose. Picking the best 6 alerts with hindsight would catch 3.9 late calls; first come catches 3.3. Choosing well among alerts has limited upside.
-- The larger gain is watching calls after dispatch: about two calls per shift are still waiting at 15 minutes, and **55% of them went on to wait 20 minutes or more**.
+- The larger gain is watching calls after dispatch: about three calls per shift are still waiting at 15 minutes, and **one in three of them went on to wait 20 minutes or more**.
 
-**Shift agent, demo shift (Fri 13 Feb 2026, 16:00-20:00, Claude Sonnet 5.5):** 33 calls, 13 late, 11 PITT alerts for a budget of 6. The agent used all 6 backups, 3 of them on calls that turned out late (first come: 2), 4 in slow areas (floor: 2). It flagged 8 calls for review and escalated one overdue call that PITT had scored low (39.5%); that patient waited 20.6 minutes. Median time from call to decision: 3.2 minutes. 27 briefings, 87 tool calls. Saved in `outputs/shift_runs/`. One shift shows behaviour, not a measured improvement.
+**Shift agent, demo shift (Fri 13 Feb 2026, 16:00-20:00, Claude Sonnet 5.5):** 33 calls, 13 late, 11 PITT alerts for a budget of 6. The agent is woken the moment each call arrives and decides in a median of 6 seconds (longest 10). It used 5 of 6 backups, 2 of them on calls that turned out late (first come: 2), 3 in slow areas (floor: 2); it held the last one rather than spend it on a marginal alert. It flagged 9 calls for review and escalated 3 calls at exactly 15 minutes, among them one PITT had scored low (39.5%); that patient waited 20.6 minutes. 36 briefings, 125 tool calls. Saved in `outputs/shift_runs/`. One shift shows behaviour, not a measured improvement.
 
 ## Setup and usage
 
 1. Python 3.13: `pip install -r requirements.txt`. Put a Claude API key in `.env` (copy `.env.example`).
 2. `python tests/test_shift_offline.py` and `python tests/test_offline.py`: checks without a key.
-3. `streamlit run app.py`, then open the **Shift replay** page. Pick a day and start hour and step through 5 minutes at a time, approving or rejecting backup requests. `Play back a saved run` shows runs saved in `outputs/shift_runs/` without a key.
+3. `streamlit run app.py`, then open the **Shift replay** page. Pick a day and start hour and step from event to event, approving or rejecting backup requests. `Play back a saved run` shows runs saved in `outputs/shift_runs/` without a key.
 4. `python evaluate_shift.py [--agent --shifts N]`: the table above; with `--agent`, also runs the agent and saves each run.
 
 ## Limitations

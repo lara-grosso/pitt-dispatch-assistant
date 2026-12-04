@@ -1,13 +1,13 @@
 {
- "start": "2026-02-13 16:00:00",
+ "start": "2026-02-13 16:00",
  "hours": 4,
  "model": "claude-sonnet-5-5",
  "ticks": [
   {
-   "time": "16:15",
+   "time": "16:11",
    "steps": [
     {
-     "time": "16:15",
+     "time": "16:11",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -27,28 +27,31 @@
      }
     },
     {
-     "time": "16:15",
+     "time": "16:11",
      "tool": "write_log",
      "input": {
-      "note": "16:15 Call 260442200 (Inner Richmond) scored 27.9% vs cut-off 49.5%, not an alert and not slow area; no backup. Budget left 6, slow-area owed 2."
+      "note": "16:11 call 260442200 Inner Richmond score 27.9 vs cutoff 49.5, no alert, not slow area; no action. Budget left 6, slow-area owed 2."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442200 scored 27.9%, below the 49.5% cut-off, and Inner Richmond isn't a slow area. I took no action on it. The backup budget is still 6, and 2 slow-area backups are still owed."
+   "summary": "Call 260442200 (Inner Richmond) scored 27.9%, below the 49.5% alert cut-off, and it is not in a slow area. I took no action on it, so all 6 backups are still available and 2 slow-area backups are still owed.",
+   "new_calls": [
+    "260442200"
+   ],
+   "seconds": 6.2
   },
   {
-   "time": "16:20",
+   "time": "16:15",
    "steps": [
     {
-     "time": "16:20",
+     "time": "16:15",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
-       "260442217",
-       "260442228"
+       "260442217"
       ]
      },
      "output": {
@@ -59,7 +62,61 @@
         "risk_score_percent": 28.4,
         "alert": false,
         "slow_area": false
-       },
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:15",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Tenderloin",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Tenderloin",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 26826,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 27,
+      "calls_at_this_hour_2022_2024": 1302,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "16:15",
+     "tool": "write_log",
+     "input": {
+      "note": "16:15 call 260442217 Tenderloin score 28.4 vs cutoff 49.5, no alert, not slow area (23% late); no action. Budget left 6, slow-area owed 2."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442217 (Tenderloin) scored 28.4 against the 49.5 cut-off, so it isn't an alert. Tenderloin isn't a slow area: 23% of its calls were late in 2022\u20132024. I took no action and logged it. The budget is still 6 backups, and 2 of them are still owed to slow areas.",
+   "new_calls": [
+    "260442217"
+   ],
+   "seconds": 5.6
+  },
+  {
+   "time": "16:16",
+   "steps": [
+    {
+     "time": "16:16",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442228"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
        {
         "call_number": "260442228",
         "risk_score_percent": 61.6,
@@ -70,7 +127,7 @@
      }
     },
     {
-     "time": "16:20",
+     "time": "16:16",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "Sunset/Parkside",
@@ -90,33 +147,31 @@
      }
     },
     {
-     "time": "16:20",
-     "tool": "search_guidance",
+     "time": "16:16",
+     "tool": "call_details",
      "input": {
-      "query": "equity floor slow areas"
+      "call_number": "260442228"
      },
      "output": {
-      "query": "equity floor slow areas",
-      "passages": [
-       {
-        "document": "Equity floor for slow areas",
-        "section": "Why slow areas need attention",
-        "text": "PITT is more selective than a neighbourhood-and-time rule. In slow areas PITT flagged 76% of late patients in 2026, against 91% for the rule. The rule reaches 91% by alerting on 89% of calls there. PITT moves some alerts from slow areas to risky calls elsewhere in the city."
-       },
-       {
-        "document": "Equity floor for slow areas",
-        "section": "The proposed floor",
-        "text": "The team recommends piloting PITT with a floor: guarantee a share of alerts in slow areas, and let PITT rank the rest. The floor policy is untested and its size has not been set. Until it is set, a call from a slow area that does not get a PITT alert should be flagged for dispatcher review instead of being treated as low risk."
-       }
-      ]
+      "call_number": "260442228",
+      "received": "16:16",
+      "neighborhood": "Sunset/Parkside",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 24,
+      "calls_in_last_hour": 26,
+      "km_to_nearest_station": 0.53,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
      }
     },
     {
-     "time": "16:20",
+     "time": "16:16",
      "tool": "request_backup",
      "input": {
       "call_number": "260442228",
-      "reason": "PITT score 61.6% vs cut-off 49.5% (alert) in slow-area Sunset/Parkside, 66% of 4pm calls late 2022-2024; counts toward slow-area floor."
+      "reason": "Score 61.6% vs cut-off 49.5% (alert) in Sunset/Parkside, a slow area (66% late at 16h, 24 ambulances busy); counts toward slow-area floor."
      },
      "output": {
       "ok": true,
@@ -127,23 +182,27 @@
      }
     },
     {
-     "time": "16:20",
+     "time": "16:16",
      "tool": "write_log",
      "input": {
-      "note": "16:20 Backup for 260442228 (Sunset, 61.6% vs 49.5%, slow area, floor). 260442217 Tenderloin 28.4% not alert, not slow; no backup. Budget left 5, slow-area owed 1."
+      "note": "16:16 call 260442228 Sunset/Parkside score 61.6 vs cutoff 49.5, alert, slow area (66% late at hour); requested backup. Budget left 5, slow-area owed 1."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "I requested backup for call 260442228 (Sunset/Parkside). Its PITT score is 61.6% against the 49.5% cut-off, so it is an alert. It is in a slow area, where 66% of 4pm calls were late in 2022\u20132024, and it counts toward the slow-area floor. The request is pending with the dispatcher.\n\nCall 260442217 (Tenderloin) scored 28.4%. It is not an alert and not in a slow area, so I took no action on it. No call is overdue.\n\nBudget: 5 backups left, with 1 still owed to slow areas."
+   "summary": "I scored call 260442228 (Sunset/Parkside) at 61.6% against the 49.5% cut-off, so it is an alert. I requested backup for it. The area is slow, with 66% of calls late at this hour. The request is pending with the dispatcher. Backups left: 5, and 1 is still owed to slow areas.",
+   "new_calls": [
+    "260442228"
+   ],
+   "seconds": 9.4
   },
   {
-   "time": "16:25",
+   "time": "16:20",
    "steps": [
     {
-     "time": "16:25",
+     "time": "16:20",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -163,7 +222,7 @@
      }
     },
     {
-     "time": "16:25",
+     "time": "16:20",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "South of Market",
@@ -183,11 +242,11 @@
      }
     },
     {
-     "time": "16:25",
+     "time": "16:20",
      "tool": "request_backup",
      "input": {
       "call_number": "260442244",
-      "reason": "PITT score 80.2% vs cut-off 49.5% (clear alert), South of Market, upgraded call, 27 ambulances busy, waiting 4 min."
+      "reason": "Score 80.2% vs cut-off 49.5% (clear alert), upgraded from priority 2, 27 ambulances busy, 24 calls in last hour."
      },
      "output": {
       "ok": true,
@@ -198,23 +257,27 @@
      }
     },
     {
-     "time": "16:25",
+     "time": "16:20",
      "tool": "write_log",
      "input": {
-      "note": "16:25 Backup for 260442244 (SoMa, 80.2% vs 49.5%, not slow area, upgraded call, clear alert). Budget left 4, slow-area owed 1. 260442200 at 13.7 min, watch for overdue next."
+      "note": "16:20 call 260442244 South of Market score 80.2 vs cutoff 49.5, alert, not slow area, upgraded call, 27 busy; requested backup. Budget left 4, slow-area owed 1."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "I scored the new call 260442244 (South of Market) at 80.2% against the 49.5% cut-off, a clear alert, and requested backup for it. The area is not slow. The request is pending with the dispatcher, and 4 backups are left. One slow-area backup is still owed. Call 260442200 (Inner Richmond) has waited 13.7 minutes and will reach the 15-minute overdue mark in the next briefing."
+   "summary": "Call 260442244 (South of Market) scored 80.2% against the 49.5% cut-off, so it is a clear alert, and I requested backup. It is not in a slow area. The area's late rate is 26%, or 30% at this hour. The call was upgraded from priority 2, 27 ambulances are busy, and 24 calls came in over the last hour. Budget left is 4 backups, and 1 is still owed to slow-area calls.",
+   "new_calls": [
+    "260442244"
+   ],
+   "seconds": 8.1
   },
   {
-   "time": "16:30",
+   "time": "16:25",
    "steps": [
     {
-     "time": "16:30",
+     "time": "16:25",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -234,27 +297,7 @@
      }
     },
     {
-     "time": "16:30",
-     "tool": "call_details",
-     "input": {
-      "call_number": "260442247"
-     },
-     "output": {
-      "call_number": "260442247",
-      "received": "16:25",
-      "neighborhood": "Outer Mission",
-      "initial_priority": "3",
-      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
-      "ambulances_busy": 26,
-      "calls_in_last_hour": 26,
-      "km_to_nearest_station": 0.8,
-      "day_of_week": "Friday",
-      "is_raining": false,
-      "is_holiday": false
-     }
-    },
-    {
-     "time": "16:30",
+     "time": "16:25",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "Outer Mission",
@@ -274,11 +317,11 @@
      }
     },
     {
-     "time": "16:30",
+     "time": "16:25",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442247",
-      "reason": "Score 57.4% vs cut-off 49.5% (alert) but only modestly above it, not a slow area; no backup now with 4 left and about 25 calls expected."
+      "reason": "Alert at 57.4 vs cutoff 49.5, only modestly above; Outer Mission not a slow area (49% late, 59% at 16h); backup held for stronger alerts and the owed slow-area call, 4 left with ~26 calls expected."
      },
      "output": {
       "ok": true,
@@ -289,23 +332,27 @@
      }
     },
     {
-     "time": "16:30",
+     "time": "16:25",
      "tool": "write_log",
      "input": {
-      "note": "16:30 260442247 Outer Mission 57.4% vs 49.5%, alert but modest, not slow area; no backup, flagged for review. Budget left 4, slow-area owed 1. 260442244 waiting 9 min, already backed up."
+      "note": "16:25 call 260442247 Outer Mission score 57.4 vs cutoff 49.5, alert, not slow area (49% late); no backup, flagged for review to save budget. Budget left 4, slow-area owed 1."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442247 (Outer Mission) scored 57.4% against the 49.5% cut-off, so it is an alert, but only a modest one and not in a slow area. I did not use a backup and flagged it for review. Backups left: 4, with 1 still owed to slow areas. No call is overdue yet."
+   "summary": "Call 260442247 (Outer Mission) scored 57.4 against the 49.5 cut-off, so it is an alert. I didn't request backup and flagged it for review instead. The score is only modestly above the cut-off, and Outer Mission isn't a slow area (49% late overall, 59% at 16:00). I'm holding the 4 remaining backups for stronger alerts and the 1 slow-area backup still owed, with about 26 calls still expected. No call is overdue, and I've written the log line.",
+   "new_calls": [
+    "260442247"
+   ],
+   "seconds": 5.5
   },
   {
-   "time": "16:35",
+   "time": "16:32",
    "steps": [
     {
-     "time": "16:35",
+     "time": "16:32",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -325,7 +372,27 @@
      }
     },
     {
-     "time": "16:35",
+     "time": "16:32",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442275"
+     },
+     "output": {
+      "call_number": "260442275",
+      "received": "16:32",
+      "neighborhood": "Potrero Hill",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 29,
+      "calls_in_last_hour": 26,
+      "km_to_nearest_station": 0.84,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "16:32",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "Potrero Hill",
@@ -345,11 +412,11 @@
      }
     },
     {
-     "time": "16:35",
+     "time": "16:32",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442275",
-      "reason": "Alert but modest: score 53.4% vs cut-off 49.5%, Potrero Hill not a slow area (42% late at this hour); backup held for stronger alerts, 4 left."
+      "reason": "Score 53.4 vs cutoff 49.5 (alert, marginal), Potrero Hill not slow area (42% late); no backup to save budget (4 left, 1 slow-area owed, ~25 calls expected)."
      },
      "output": {
       "ok": true,
@@ -360,496 +427,27 @@
      }
     },
     {
+     "time": "16:32",
+     "tool": "write_log",
+     "input": {
+      "note": "16:32 call 260442275 Potrero Hill score 53.4 vs cutoff 49.5, marginal alert, not slow area (42% late); no backup, flagged for review to save budget. Budget left 4, slow-area owed 1."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442275 (Potrero Hill) scored 53.4 against the 49.5 cut-off, so it is an alert, but only a marginal one. I didn't request backup and flagged it for review instead. Potrero Hill isn't a slow area (42% late at this hour). Budget is 4 backups left, with 1 still owed to slow areas and about 25 calls still expected. Call 260442244 (South of Market) has waited 11.4 minutes and isn't overdue yet.",
+   "new_calls": [
+    "260442275"
+   ],
+   "seconds": 7.3
+  },
+  {
+   "time": "16:35",
+   "steps": [
+    {
      "time": "16:35",
-     "tool": "write_log",
-     "input": {
-      "note": "16:35 260442275 Potrero Hill 53.4% vs 49.5%, alert but modest, not slow area; no backup, flagged for review. Budget left 4, slow-area owed 1. 260442244 at 14 min (already backed up), escalate if overdue next."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "Call 260442275 (Potrero Hill) scored 53.4% against the 49.5% cut-off. That makes it an alert, but only a modest one, and Potrero Hill isn't a slow area. I didn't request backup and flagged the call for review instead. 4 backups are left, and 1 is still owed to slow areas. Call 260442244 has waited 14 minutes and already has backup. I'll escalate it next briefing if it becomes overdue."
-  },
-  {
-   "time": "16:40",
-   "steps": [
-    {
-     "time": "16:40",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442287",
-       "260442295"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442287",
-        "risk_score_percent": 38.4,
-        "alert": false,
-        "slow_area": false
-       },
-       {
-        "call_number": "260442295",
-        "risk_score_percent": 48.9,
-        "alert": false,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "16:40",
-     "tool": "get_area_history",
-     "input": {
-      "neighborhood": "Western Addition",
-      "hour": 16
-     },
-     "output": {
-      "neighborhood": "Western Addition",
-      "neighborhood_late_percent": 26,
-      "neighborhood_calls_2022_2024": 6278,
-      "citywide_late_percent": 35,
-      "slow_area": false,
-      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
-      "hour": 16,
-      "late_percent_at_this_hour": 31,
-      "calls_at_this_hour_2022_2024": 336,
-      "simple_rule_would_alert": false
-     }
-    },
-    {
-     "time": "16:40",
-     "tool": "get_area_history",
-     "input": {
-      "neighborhood": "Marina",
-      "hour": 16
-     },
-     "output": {
-      "neighborhood": "Marina",
-      "neighborhood_late_percent": 40,
-      "neighborhood_calls_2022_2024": 2391,
-      "citywide_late_percent": 35,
-      "slow_area": false,
-      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
-      "hour": 16,
-      "late_percent_at_this_hour": 52,
-      "calls_at_this_hour_2022_2024": 127,
-      "simple_rule_would_alert": true
-     }
-    },
-    {
-     "time": "16:40",
-     "tool": "flag_for_review",
-     "input": {
-      "call_number": "260442295",
-      "reason": "Score 48.9% just under the 49.5% cut-off; Marina is not a slow area, but 52% of 4pm-hour calls there were late in 2022-2024."
-     },
-     "output": {
-      "ok": true,
-      "call_number": "260442295",
-      "action": "review",
-      "status": "approved",
-      "backups_left": 4
-     }
-    },
-    {
-     "time": "16:40",
-     "tool": "write_log",
-     "input": {
-      "note": "16:40 260442287 W. Addition 38.4% and 260442295 Marina 48.9% vs 49.5%: no alerts, not slow areas; no backup, Marina flagged as near-miss. Budget left 4, slow-area owed 1. 260442275 waiting 7.6 min."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "Neither new call is an alert, so I requested no backups. Budget left is 4, and 1 slow-area backup is still owed.\n\n- **260442287 (Western Addition):** 38.4% against the 49.5% cut-off. Not a slow area.\n- **260442295 (Marina):** 48.9%, just under the cut-off. Not a slow area. I flagged it for review because 52% of calls there in the 4pm hour were late in 2022-2024.\n\nNo waiting call is overdue."
-  },
-  {
-   "time": "16:45",
-   "steps": [
-    {
-     "time": "16:45",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442300",
-       "260442310"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442300",
-        "risk_score_percent": 72.2,
-        "alert": true,
-        "slow_area": true
-       },
-       {
-        "call_number": "260442310",
-        "risk_score_percent": 56.3,
-        "alert": true,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "16:45",
-     "tool": "get_area_history",
-     "input": {
-      "neighborhood": "Bayview Hunters Point",
-      "hour": 16
-     },
-     "output": {
-      "neighborhood": "Bayview Hunters Point",
-      "neighborhood_late_percent": 55,
-      "neighborhood_calls_2022_2024": 8782,
-      "citywide_late_percent": 35,
-      "slow_area": true,
-      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
-      "hour": 16,
-      "late_percent_at_this_hour": 57,
-      "calls_at_this_hour_2022_2024": 478,
-      "simple_rule_would_alert": true
-     }
-    },
-    {
-     "time": "16:45",
-     "tool": "request_backup",
-     "input": {
-      "call_number": "260442300",
-      "reason": "Score 72.2% vs 49.5% cut-off, slow area (Bayview Hunters Point, 57% late at this hour), fills owed slow-area floor; waiting 4 min."
-     },
-     "output": {
-      "ok": true,
-      "call_number": "260442300",
-      "action": "backup",
-      "status": "pending",
-      "backups_left": 3
-     }
-    },
-    {
-     "time": "16:45",
-     "tool": "flag_for_review",
-     "input": {
-      "call_number": "260442310",
-      "reason": "Alert 56.3% vs 49.5% cut-off but modest, not slow area; no backup given, budget kept for stronger alerts."
-     },
-     "output": {
-      "ok": true,
-      "call_number": "260442310",
-      "action": "review",
-      "status": "approved",
-      "backups_left": 3
-     }
-    },
-    {
-     "time": "16:45",
-     "tool": "write_log",
-     "input": {
-      "note": "16:45 Backup for 260442300 (Bayview HP, 72.2% vs 49.5%, slow area, fills floor). 260442310 FiDi 56.3% alert but modest, not slow area; no backup, flagged. Budget left 3, slow-area owed 0."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "I requested backup for 260442300 and flagged 260442310 for review. I wrote the log line for this briefing.\n\n- **260442300 (Bayview Hunters Point):** The score is 72.2% against the 49.5% cut-off, and it is a slow area. This backup fills the one slow-area backup that was still owed. The dispatcher's decision on it is pending.\n- **260442310 (Financial District/South Beach):** The score is 56.3%. That is an alert, but only modestly above the cut-off, and it is not a slow area. I kept the budget for stronger alerts and flagged it for review instead.\n\nThe budget is now 3 backups left, and no slow-area backups are still owed."
-  },
-  {
-   "time": "16:55",
-   "steps": [
-    {
-     "time": "16:55",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442343"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442343",
-        "risk_score_percent": 43.4,
-        "alert": false,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "16:55",
-     "tool": "get_area_history",
-     "input": {
-      "neighborhood": "Western Addition",
-      "hour": 16
-     },
-     "output": {
-      "neighborhood": "Western Addition",
-      "neighborhood_late_percent": 26,
-      "neighborhood_calls_2022_2024": 6278,
-      "citywide_late_percent": 35,
-      "slow_area": false,
-      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
-      "hour": 16,
-      "late_percent_at_this_hour": 31,
-      "calls_at_this_hour_2022_2024": 336,
-      "simple_rule_would_alert": false
-     }
-    },
-    {
-     "time": "16:55",
-     "tool": "write_log",
-     "input": {
-      "note": "16:55 260442343 W. Addition 43.4% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. 260442310 FiDi waiting 13 min, escalate if overdue next."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "260442343 (Western Addition) scored 43.4% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I didn't request backup or flag it. Backups left: 3, and no slow-area backups are still owed. Call 260442310 (Financial District) has waited 13 minutes. It isn't overdue yet, so I'll escalate it next briefing if it passes 15 minutes."
-  },
-  {
-   "time": "17:10",
-   "steps": [
-    {
-     "time": "17:10",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442394"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442394",
-        "risk_score_percent": 23.8,
-        "alert": false,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "17:10",
-     "tool": "write_log",
-     "input": {
-      "note": "17:10 260442394 Mission 23.8% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "Call 260442394 (Mission) scored 23.8% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I requested no backup and set no flag. Nothing is overdue. Budget left is 3, and no slow-area backups are owed."
-  },
-  {
-   "time": "17:20",
-   "steps": [
-    {
-     "time": "17:20",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442411",
-       "260442421"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442411",
-        "risk_score_percent": 38.7,
-        "alert": false,
-        "slow_area": false
-       },
-       {
-        "call_number": "260442421",
-        "risk_score_percent": 33.7,
-        "alert": false,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "17:20",
-     "tool": "write_log",
-     "input": {
-      "note": "17:20 260442411 Hayes Valley 38.7% and 260442421 Mission 33.7% vs 49.5%: no alerts, not slow areas; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "Both new calls scored below the 49.5% cut-off, so I took no action on them. 260442411 (Hayes Valley) scored 38.7% and 260442421 (Mission) scored 33.7%. Neither is in a slow area, so I didn't request backup or flag either one. No calls are overdue, 3 backups are left, and no slow-area backups are owed."
-  },
-  {
-   "time": "17:30",
-   "steps": [
-    {
-     "time": "17:30",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442453"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442453",
-        "risk_score_percent": 39.5,
-        "alert": false,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "17:30",
-     "tool": "write_log",
-     "input": {
-      "note": "17:30 260442453 Hayes Valley 39.5% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "Call 260442453 (Hayes Valley) scored 39.5% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I requested no backup and didn't flag it. The budget is still 3 backups, with no slow-area backups owed and no overdue calls."
-  },
-  {
-   "time": "17:35",
-   "steps": [
-    {
-     "time": "17:35",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442472"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442472",
-        "risk_score_percent": 64.6,
-        "alert": true,
-        "slow_area": false
-       }
-      ]
-     }
-    },
-    {
-     "time": "17:35",
-     "tool": "call_details",
-     "input": {
-      "call_number": "260442472"
-     },
-     "output": {
-      "call_number": "260442472",
-      "received": "17:34",
-      "neighborhood": "Outer Mission",
-      "initial_priority": "3",
-      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
-      "ambulances_busy": 29,
-      "calls_in_last_hour": 27,
-      "km_to_nearest_station": 1.27,
-      "day_of_week": "Friday",
-      "is_raining": false,
-      "is_holiday": false
-     }
-    },
-    {
-     "time": "17:35",
-     "tool": "get_area_history",
-     "input": {
-      "neighborhood": "Outer Mission",
-      "hour": 17
-     },
-     "output": {
-      "neighborhood": "Outer Mission",
-      "neighborhood_late_percent": 49,
-      "neighborhood_calls_2022_2024": 2631,
-      "citywide_late_percent": 35,
-      "slow_area": false,
-      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
-      "hour": 17,
-      "late_percent_at_this_hour": 51,
-      "calls_at_this_hour_2022_2024": 126,
-      "simple_rule_would_alert": true
-     }
-    },
-    {
-     "time": "17:35",
-     "tool": "request_backup",
-     "input": {
-      "call_number": "260442472",
-      "reason": "PITT risk 64.6% vs cut-off 49.5% (15 points above), Outer Mission, 29 ambulances busy and 27 calls in the last hour."
-     },
-     "output": {
-      "ok": true,
-      "call_number": "260442472",
-      "action": "backup",
-      "status": "pending",
-      "backups_left": 2
-     }
-    },
-    {
-     "time": "17:35",
-     "tool": "write_log",
-     "input": {
-      "note": "17:35 260442472 Outer Mission 64.6% vs 49.5%: clear alert, not slow area; backup requested (29 ambulances busy). Budget left 2, slow-area owed 0. 260442453 waiting 7 min, no overdue."
-     },
-     "output": {
-      "ok": true
-     }
-    }
-   ],
-   "summary": "I scored the new call, 260442472 (Outer Mission), at 64.6% against the 49.5% cut-off, so it is an alert. It is not in a slow area. I requested backup because the score is 15 points above the cut-off and 29 ambulances are busy. The request is pending with the dispatcher. That leaves 2 backups, and the slow-area floor is already met. No calls are overdue, and I wrote the log line."
-  },
-  {
-   "time": "17:45",
-   "steps": [
-    {
-     "time": "17:45",
-     "tool": "score_calls",
-     "input": {
-      "call_numbers": [
-       "260442498"
-      ]
-     },
-     "output": {
-      "alert_cutoff_percent": 49.5,
-      "calls": [
-       {
-        "call_number": "260442498",
-        "risk_score_percent": 56.9,
-        "alert": true,
-        "slow_area": true
-       }
-      ]
-     }
-    },
-    {
-     "time": "17:45",
      "tool": "search_guidance",
      "input": {
       "query": "overdue call escalation policy"
@@ -871,22 +469,780 @@
      }
     },
     {
-     "time": "17:45",
+     "time": "16:35",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442244"
+     },
+     "output": {
+      "call_number": "260442244",
+      "received": "16:20",
+      "neighborhood": "South of Market",
+      "initial_priority": "2",
+      "initial_priority_note": "First rated priority 2 (less urgent), then upgraded to priority 3. Upgraded calls are a known delay factor.",
+      "ambulances_busy": 27,
+      "calls_in_last_hour": 24,
+      "km_to_nearest_station": 0.4,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "16:35",
      "tool": "escalate_overdue",
      "input": {
-      "call_number": "260442453",
-      "reason": "Hayes Valley call has waited 17.1 minutes with no ambulance, past the 15-minute overdue threshold."
+      "call_number": "260442244",
+      "reason": "Waiting 15.0 min with no ambulance; PITT score 80.2 vs cut-off 49.5, upgraded call, 27 ambulances busy."
      },
      "output": {
       "ok": true,
-      "call_number": "260442453",
+      "call_number": "260442244",
       "action": "overdue_backup",
+      "status": "pending",
+      "backups_left": 4
+     }
+    },
+    {
+     "time": "16:35",
+     "tool": "write_log",
+     "input": {
+      "note": "16:35 call 260442244 South of Market overdue at 15.0 min; escalated (no budget used). Budget left 4, slow-area owed 1."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "I escalated overdue call 260442244 (South of Market, waiting 15.0 min). The escalation is pending with the dispatcher and didn't use any backup budget, so 4 backups are left and 1 slow-area backup is still owed. There were no new calls, and call 260442275 has waited only 3.6 min.",
+   "new_calls": [],
+   "seconds": 4.0
+  },
+  {
+   "time": "16:36",
+   "steps": [
+    {
+     "time": "16:36",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442287"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442287",
+        "risk_score_percent": 38.4,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:36",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Western Addition",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Western Addition",
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 6278,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 31,
+      "calls_at_this_hour_2022_2024": 336,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "16:36",
+     "tool": "write_log",
+     "input": {
+      "note": "16:36 call 260442287 Western Addition score 38.4 vs cutoff 49.5, no alert, not slow area (26% late); no action. 260442244 already escalated. Budget left 4, slow-area owed 1."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442287 (Western Addition) scored 38.4 against the 49.5 cutoff. It is not an alert and not a slow area, so I took no action on it. Call 260442244 was already escalated at 16:35, so I did not escalate it again. Backup budget left is 4, and 1 slow-area backup is still owed.",
+   "new_calls": [
+    "260442287"
+   ],
+   "seconds": 6.2
+  },
+  {
+   "time": "16:37",
+   "steps": [
+    {
+     "time": "16:37",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442295"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442295",
+        "risk_score_percent": 48.9,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:37",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Marina",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Marina",
+      "neighborhood_late_percent": 40,
+      "neighborhood_calls_2022_2024": 2391,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 52,
+      "calls_at_this_hour_2022_2024": 127,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "16:37",
+     "tool": "flag_for_review",
+     "input": {
+      "call_number": "260442295",
+      "reason": "Score 48.9% is just under the 49.5% cut-off (not an alert). Marina is not a slow area, but 52% of 16:00-hour calls there were late in 2022-2024."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442295",
+      "action": "review",
+      "status": "approved",
+      "backups_left": 4
+     }
+    },
+    {
+     "time": "16:37",
+     "tool": "write_log",
+     "input": {
+      "note": "16:37 call 260442295 Marina score 48.9 vs cutoff 49.5, no alert, not slow area (40% late, 52% at this hour); no backup, flagged as close call. 260442244 already escalated. Budget left 4, slow-area owed 1."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442295 (Marina) scored 48.9%, just under the 49.5% cut-off, so it is not an alert. Marina is not a slow area. I didn't request backup. I flagged the call for review because it was close, and 52% of calls there at this hour were late in 2022\u20132024. Call 260442244 is overdue but was already escalated. Backups left: 4, with 1 still owed to slow areas.",
+   "new_calls": [
+    "260442295"
+   ],
+   "seconds": 7.2
+  },
+  {
+   "time": "16:41",
+   "steps": [
+    {
+     "time": "16:41",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442300"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442300",
+        "risk_score_percent": 72.2,
+        "alert": true,
+        "slow_area": true
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:41",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442300"
+     },
+     "output": {
+      "call_number": "260442300",
+      "received": "16:41",
+      "neighborhood": "Bayview Hunters Point",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 31,
+      "calls_in_last_hour": 27,
+      "km_to_nearest_station": 0.84,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "16:41",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Bayview Hunters Point",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Bayview Hunters Point",
+      "neighborhood_late_percent": 55,
+      "neighborhood_calls_2022_2024": 8782,
+      "citywide_late_percent": 35,
+      "slow_area": true,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 57,
+      "calls_at_this_hour_2022_2024": 478,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "16:41",
+     "tool": "request_backup",
+     "input": {
+      "call_number": "260442300",
+      "reason": "Score 72.2% vs cut-off 49.5% in Bayview Hunters Point (slow area, 57% late at 16h); also covers the owed slow-area floor."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442300",
+      "action": "backup",
+      "status": "pending",
+      "backups_left": 3
+     }
+    },
+    {
+     "time": "16:41",
+     "tool": "write_log",
+     "input": {
+      "note": "16:41 call 260442300 Bayview HP score 72.2 vs cutoff 49.5, slow area (57% late at hour); backup requested, covers slow-area floor. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442300 (Bayview Hunters Point) scored 72.2% against the 49.5% cut-off, so it is an alert. I requested backup. The area is a slow area, with 57% of calls late at this hour. This also covers the slow-area floor, so no slow-area backups are still owed. Backups left: 3. Nothing else is overdue.",
+   "new_calls": [
+    "260442300"
+   ],
+   "seconds": 7.8
+  },
+  {
+   "time": "16:42",
+   "steps": [
+    {
+     "time": "16:42",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442310"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442310",
+        "risk_score_percent": 56.3,
+        "alert": true,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:42",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Financial District/South Beach",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Financial District/South Beach",
+      "neighborhood_late_percent": 36,
+      "neighborhood_calls_2022_2024": 9209,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 44,
+      "calls_at_this_hour_2022_2024": 473,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "16:42",
+     "tool": "flag_for_review",
+     "input": {
+      "call_number": "260442310",
+      "reason": "Score 56.3 vs cutoff 49.5 (alert) but only modestly above; not a slow area (44% late at hour 16); no backup given with 3 left and about 24 calls expected."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442310",
+      "action": "review",
+      "status": "approved",
+      "backups_left": 3
+     }
+    },
+    {
+     "time": "16:42",
+     "tool": "write_log",
+     "input": {
+      "note": "16:42 call 260442310 Financial District score 56.3 vs cutoff 49.5, alert but marginal, not slow area (44% late at hour); no backup, flagged for review. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442310 (Financial District) scored 56.3 against the 49.5 cut-off, so it is an alert. I didn't request backup and flagged it for review instead. The score is only modestly above the cut-off, and the area isn't slow (44% late at this hour). With 3 backups left and about 24 calls still expected, I'm keeping them for clearer alerts. Nothing is overdue.",
+   "new_calls": [
+    "260442310"
+   ],
+   "seconds": 10.0
+  },
+  {
+   "time": "16:54",
+   "steps": [
+    {
+     "time": "16:54",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442343"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442343",
+        "risk_score_percent": 43.4,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "16:54",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Western Addition",
+      "hour": 16
+     },
+     "output": {
+      "neighborhood": "Western Addition",
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 6278,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 16,
+      "late_percent_at_this_hour": 31,
+      "calls_at_this_hour_2022_2024": 336,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "16:54",
+     "tool": "write_log",
+     "input": {
+      "note": "16:54 call 260442343 Western Addition score 43.4 vs cutoff 49.5, no alert, not slow area (31% late at hour); no action. 260442310 waiting 12.4 min, not yet overdue. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442343 (Western Addition) scored 43.4 against the 49.5 cut-off. It isn't an alert and isn't in a slow area, so I took no action. Call 260442310 has waited 12.4 minutes and isn't overdue yet. Backups left: 3. Slow-area backups still owed: 0.",
+   "new_calls": [
+    "260442343"
+   ],
+   "seconds": 4.2
+  },
+  {
+   "time": "17:09",
+   "steps": [
+    {
+     "time": "17:09",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442394"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442394",
+        "risk_score_percent": 23.8,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:09",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442394"
+     },
+     "output": {
+      "call_number": "260442394",
+      "received": "17:09",
+      "neighborhood": "Mission",
+      "initial_priority": "E",
+      "initial_priority_note": "Initial code 'E' is a dispatch code the team did not interpret. The final priority is 3.",
+      "ambulances_busy": 30,
+      "calls_in_last_hour": 26,
+      "km_to_nearest_station": 0.79,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "17:09",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Mission",
+      "hour": 17
+     },
+     "output": {
+      "neighborhood": "Mission",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 13883,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 17,
+      "late_percent_at_this_hour": 25,
+      "calls_at_this_hour_2022_2024": 753,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "17:09",
+     "tool": "write_log",
+     "input": {
+      "note": "17:09 call 260442394 Mission score 23.8 vs cutoff 49.5, no alert, not slow area (25% late at hour); no action. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442394 (Mission) scored 23.8 against the 49.5 cut-off, so it isn't an alert. Mission isn't a slow area, and 25% of calls there at this hour were late. I took no action and logged it. Backup budget left is 3, and no slow-area backups are owed.",
+   "new_calls": [
+    "260442394"
+   ],
+   "seconds": 5.8
+  },
+  {
+   "time": "17:16",
+   "steps": [
+    {
+     "time": "17:16",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442411"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442411",
+        "risk_score_percent": 38.7,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:16",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Hayes Valley",
+      "hour": 17
+     },
+     "output": {
+      "neighborhood": "Hayes Valley",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 3591,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 17,
+      "late_percent_at_this_hour": 33,
+      "calls_at_this_hour_2022_2024": 167,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "17:16",
+     "tool": "write_log",
+     "input": {
+      "note": "17:16 call 260442411 Hayes Valley score 38.7 vs cutoff 49.5, no alert, not slow area (33% late at hour); no action. 260442394 waiting 6.9 min, not overdue. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442411 (Hayes Valley) scored 38.7 against the 49.5 cut-off, so it is not an alert. It is not in a slow area, where 33% of calls at this hour were late. I took no action on it. The Mission call 260442394 has waited 6.9 minutes and is not overdue. Budget left is 3 backups, and no slow-area backups are still owed.",
+   "new_calls": [
+    "260442411"
+   ],
+   "seconds": 5.8
+  },
+  {
+   "time": "17:19",
+   "steps": [
+    {
+     "time": "17:19",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442421"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442421",
+        "risk_score_percent": 33.7,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:19",
+     "tool": "write_log",
+     "input": {
+      "note": "17:19 call 260442421 Mission score 33.7 vs cutoff 49.5, no alert, not slow area; no action. 260442411 waiting 2.7 min, not overdue. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442421 (Mission) scored 33.7 against the 49.5 cut-off. It isn't an alert and isn't in a slow area, so I took no action and used no backup. Call 260442411 has waited 2.7 minutes and isn't overdue. Three backups are left, and no slow-area backups are still owed.",
+   "new_calls": [
+    "260442421"
+   ],
+   "seconds": 3.2
+  },
+  {
+   "time": "17:27",
+   "steps": [
+    {
+     "time": "17:27",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442453"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442453",
+        "risk_score_percent": 39.5,
+        "alert": false,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:27",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Hayes Valley",
+      "hour": 17
+     },
+     "output": {
+      "neighborhood": "Hayes Valley",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 3591,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 17,
+      "late_percent_at_this_hour": 33,
+      "calls_at_this_hour_2022_2024": 167,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "17:27",
+     "tool": "write_log",
+     "input": {
+      "note": "17:27 call 260442453 Hayes Valley score 39.5 vs cutoff 49.5, no alert, not slow area (33% late at hour); no action. Budget left 3, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442453 (Hayes Valley) scored 39.5 against the 49.5 cut-off, so it is not an alert. Hayes Valley isn't a slow area, so I took no action. Backups left: 3, and none are owed to slow areas.",
+   "new_calls": [
+    "260442453"
+   ],
+   "seconds": 5.9
+  },
+  {
+   "time": "17:34",
+   "steps": [
+    {
+     "time": "17:34",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442472"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442472",
+        "risk_score_percent": 64.6,
+        "alert": true,
+        "slow_area": false
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:34",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442472"
+     },
+     "output": {
+      "call_number": "260442472",
+      "received": "17:34",
+      "neighborhood": "Outer Mission",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 29,
+      "calls_in_last_hour": 27,
+      "km_to_nearest_station": 1.27,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "17:34",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Outer Mission",
+      "hour": 17
+     },
+     "output": {
+      "neighborhood": "Outer Mission",
+      "neighborhood_late_percent": 49,
+      "neighborhood_calls_2022_2024": 2631,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 17,
+      "late_percent_at_this_hour": 51,
+      "calls_at_this_hour_2022_2024": 126,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "17:34",
+     "tool": "request_backup",
+     "input": {
+      "call_number": "260442472",
+      "reason": "Score 64.6% vs cut-off 49.5% (alert), Outer Mission 51% late at hour 17, 29 ambulances busy."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442472",
+      "action": "backup",
       "status": "pending",
       "backups_left": 2
      }
     },
     {
-     "time": "17:45",
+     "time": "17:34",
+     "tool": "write_log",
+     "input": {
+      "note": "17:34 call 260442472 Outer Mission score 64.6 vs cutoff 49.5, clear alert, 51% late at hour, 29 busy; requested backup. 260442453 waiting 6.7 min, not overdue. Budget left 2, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "I requested backup for call 260442472 in Outer Mission. Its score was 64.6% against the 49.5% cut-off, so it is a clear alert. The area was late in 51% of calls at hour 17, and 29 ambulances are busy. The request is pending with the dispatcher. That leaves 2 backups, and no slow-area backups are still owed. The other waiting call, 260442453 in Hayes Valley, has waited 6.7 minutes and is not overdue.",
+   "new_calls": [
+    "260442472"
+   ],
+   "seconds": 9.1
+  },
+  {
+   "time": "17:41",
+   "steps": [
+    {
+     "time": "17:41",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442498"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
+       {
+        "call_number": "260442498",
+        "risk_score_percent": 56.9,
+        "alert": true,
+        "slow_area": true
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:41",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "Bayview Hunters Point",
@@ -906,58 +1262,97 @@
      }
     },
     {
-     "time": "17:45",
-     "tool": "call_details",
-     "input": {
-      "call_number": "260442498"
-     },
-     "output": {
-      "call_number": "260442498",
-      "received": "17:41",
-      "neighborhood": "Bayview Hunters Point",
-      "initial_priority": "3",
-      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
-      "ambulances_busy": 25,
-      "calls_in_last_hour": 23,
-      "km_to_nearest_station": 0.91,
-      "day_of_week": "Friday",
-      "is_raining": false,
-      "is_holiday": false
-     }
-    },
-    {
-     "time": "17:45",
-     "tool": "request_backup",
+     "time": "17:41",
+     "tool": "flag_for_review",
      "input": {
       "call_number": "260442498",
-      "reason": "Score 56.9% vs 49.5% cut-off in Bayview Hunters Point (slow area, 55% late historically), 25 ambulances busy, waiting 3.8 min."
+      "reason": "Slow-area (Bayview Hunters Point, 50% late at hour 17) alert, score 56.9 vs cutoff 49.5, only modestly above cutoff; backup held with 2 left and ~16 calls expected, dispatcher please watch the wait."
      },
      "output": {
       "ok": true,
       "call_number": "260442498",
-      "action": "backup",
-      "status": "pending",
-      "backups_left": 1
+      "action": "review",
+      "status": "approved",
+      "backups_left": 2
      }
     },
     {
-     "time": "17:45",
+     "time": "17:41",
      "tool": "write_log",
      "input": {
-      "note": "17:45 260442498 Bayview HP 56.9% vs 49.5%, alert, slow area: backup requested. 260442453 Hayes Valley waiting 17.1 min: escalated overdue. Budget left 1, slow-area owed 0."
+      "note": "17:41 call 260442498 Bayview Hunters Point score 56.9 vs cutoff 49.5, alert, slow area (50% late at hour); only modestly above cutoff, floor already met, so no backup, flagged for review. 260442453 waiting 13.3 min, not yet overdue. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "I requested backup for 260442498 (Bayview Hunters Point) and escalated the overdue call 260442453 (Hayes Valley). One backup is left, and no slow-area backups are still owed.\n\n- **260442498:** It scored 56.9% against the 49.5% cut-off, so it is an alert. It is in a slow area (55% of calls late in 2022\u20132024), 25 ambulances are busy, and it has waited 3.8 minutes. The backup request is pending with the dispatcher.\n- **260442453:** It has waited 17.1 minutes with no ambulance, past the 15-minute overdue threshold. The escalation is pending and did not use any backup budget.\n\nI wrote the 17:45 log line."
+   "summary": "Call 260442498 (Bayview Hunters Point) scored 56.9 against the 49.5 cut-off, so it is an alert in a slow area. I didn't request backup. The score is only modestly above the cut-off, the slow-area floor is already met, and 2 backups have to cover about 16 more expected calls. I flagged it for review and logged the decision. Call 260442453 has waited 13.3 minutes and isn't overdue yet.",
+   "new_calls": [
+    "260442498"
+   ],
+   "seconds": 9.9
   },
   {
-   "time": "17:50",
+   "time": "17:42",
    "steps": [
     {
-     "time": "17:50",
+     "time": "17:42",
+     "tool": "search_guidance",
+     "input": {
+      "query": "overdue call 15 minutes escalation policy"
+     },
+     "output": {
+      "query": "overdue call 15 minutes escalation policy",
+      "passages": [
+       {
+        "document": "San Francisco response-time standard",
+        "section": "How PITT measures a late call",
+        "text": "PITT measures the patient's wait. The clock starts when the 911 call is received and stops when the first ambulance is on scene. A call is late if that takes more than 10 minutes."
+       },
+       {
+        "document": "San Francisco response-time standard",
+        "section": "The standard",
+        "text": "San Francisco's standard is an ambulance on scene within 10 minutes for at least 90% of life-threatening calls. The city starts its clock when the ambulance is dispatched."
+       }
+      ]
+     }
+    },
+    {
+     "time": "17:42",
+     "tool": "escalate_overdue",
+     "input": {
+      "call_number": "260442453",
+      "reason": "Hayes Valley call has waited 15.0 minutes with no ambulance, past the 10-minute standard."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442453",
+      "action": "overdue_backup",
+      "status": "pending",
+      "backups_left": 2
+     }
+    },
+    {
+     "time": "17:42",
+     "tool": "write_log",
+     "input": {
+      "note": "17:42 call 260442453 Hayes Valley waiting 15.0 min, overdue; escalated (no budget used). 260442498 waiting 1.7 min, not overdue. Budget left 2, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "I escalated overdue call 260442453 (Hayes Valley, waiting 15.0 min), and the escalation is pending with the dispatcher. It didn't use any backup budget. Call 260442498 (Bayview Hunters Point) has waited 1.7 min and isn't overdue. There were no new calls. I have 2 backups left, and none are owed to slow areas.",
+   "new_calls": [],
+   "seconds": 6.9
+  },
+  {
+   "time": "17:47",
+   "steps": [
+    {
+     "time": "17:47",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -977,7 +1372,7 @@
      }
     },
     {
-     "time": "17:50",
+     "time": "17:47",
      "tool": "get_area_history",
      "input": {
       "neighborhood": "Marina",
@@ -997,58 +1392,42 @@
      }
     },
     {
-     "time": "17:50",
-     "tool": "call_details",
-     "input": {
-      "call_number": "260442526"
-     },
-     "output": {
-      "call_number": "260442526",
-      "received": "17:47",
-      "neighborhood": "Marina",
-      "initial_priority": "3",
-      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
-      "ambulances_busy": 26,
-      "calls_in_last_hour": 22,
-      "km_to_nearest_station": 0.82,
-      "day_of_week": "Friday",
-      "is_raining": false,
-      "is_holiday": false
-     }
-    },
-    {
-     "time": "17:50",
+     "time": "17:47",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442526",
-      "reason": "Score 50.4% vs 49.5% cut-off, only marginally above; Marina not a slow area; last backup held for a stronger alert with ~15 calls still expected."
+      "reason": "Score 50.4 vs cutoff 49.5, barely an alert, Marina not a slow area (55% late at hour 17); not backed up to conserve 2 remaining backups."
      },
      "output": {
       "ok": true,
       "call_number": "260442526",
       "action": "review",
       "status": "approved",
-      "backups_left": 1
+      "backups_left": 2
      }
     },
     {
-     "time": "17:50",
+     "time": "17:47",
      "tool": "write_log",
      "input": {
-      "note": "17:50 260442526 Marina 50.4% vs 49.5%: marginal alert, not slow area; no backup, flagged for review to keep last backup for stronger alert. Budget left 1, slow-area owed 0. 260442498 waiting 8.8 min, no overdue."
+      "note": "17:47 call 260442526 Marina score 50.4 vs cutoff 49.5, marginal alert, not slow area (55% late at hour); no backup, flagged for review. 260442453 waiting 19.6 min already escalated; 260442498 waiting 6.3 min. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "260442526 (Marina) scored 50.4% against the 49.5% cut-off, so it is an alert, but only just. I didn't request backup. Marina isn't a slow area, and one backup is left with about 15 calls still expected. I flagged the call for review so the dispatcher can look at it, and I logged the decision. No calls are overdue. The earlier Bayview Hunters Point call (260442498) has waited 8.8 minutes."
+   "summary": "Call 260442526 (Marina) scored 50.4 against a cut-off of 49.5. That is only just an alert, so I didn't request backup and flagged it for review. Two backups are left for the rest of the shift. The overdue Hayes Valley call (260442453) was already escalated at 17:42, so I took no new action on it.",
+   "new_calls": [
+    "260442526"
+   ],
+   "seconds": 7.6
   },
   {
-   "time": "18:15",
+   "time": "18:11",
    "steps": [
     {
-     "time": "18:15",
+     "time": "18:11",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1068,43 +1447,47 @@
      }
     },
     {
-     "time": "18:15",
-     "tool": "call_details",
+     "time": "18:11",
+     "tool": "get_area_history",
      "input": {
-      "call_number": "260442581"
+      "neighborhood": "Western Addition",
+      "hour": 18
      },
      "output": {
-      "call_number": "260442581",
-      "received": "18:11",
       "neighborhood": "Western Addition",
-      "initial_priority": "3",
-      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
-      "ambulances_busy": 20,
-      "calls_in_last_hour": 20,
-      "km_to_nearest_station": 0.35,
-      "day_of_week": "Friday",
-      "is_raining": false,
-      "is_holiday": false
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 6278,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 27,
+      "calls_at_this_hour_2022_2024": 305,
+      "simple_rule_would_alert": false
      }
     },
     {
-     "time": "18:15",
+     "time": "18:11",
      "tool": "write_log",
      "input": {
-      "note": "18:15 260442581 Western Addition 25.9% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. 260442581 waiting 4 min, no overdue."
+      "note": "18:11 call 260442581 Western Addition score 25.9 vs cutoff 49.5, no alert, not slow area (27% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442581 (Western Addition) scored 25.9% against the 49.5% cut-off. That is not an alert, and the area isn't slow, so I didn't request backup or flag it. One backup is left, no slow-area backups are owed, and no calls are overdue."
+   "summary": "Call 260442581 (Western Addition) scored 25.9 against the 49.5 cut-off, so it is not an alert. The area isn't slow (27% late at this hour), so I didn't request backup or flag it for review. I logged it. Budget left is 2 backups, and none are owed to slow areas.",
+   "new_calls": [
+    "260442581"
+   ],
+   "seconds": 3.7
   },
   {
-   "time": "18:25",
+   "time": "18:21",
    "steps": [
     {
-     "time": "18:25",
+     "time": "18:21",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1124,23 +1507,47 @@
      }
     },
     {
-     "time": "18:25",
+     "time": "18:21",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "South of Market",
+      "hour": 18
+     },
+     "output": {
+      "neighborhood": "South of Market",
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 17682,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 28,
+      "calls_at_this_hour_2022_2024": 798,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "18:21",
      "tool": "write_log",
      "input": {
-      "note": "18:25 260442612 South of Market 23.2% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. 260442612 waiting 3.6 min, no overdue."
+      "note": "18:21 call 260442612 South of Market score 23.2 vs cutoff 49.5, no alert, not slow area (28% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442612 (South of Market) scored 23.2% against the 49.5% cut-off. That is not an alert and it isn't in a slow area, so I requested no backup and set no flag. One backup is left, and the slow-area floor is already met. The call has waited 3.6 minutes, so nothing is overdue."
+   "summary": "Call 260442612 (South of Market) scored 23.2, below the 49.5 cutoff, so it is not an alert. The area is not a slow area (28% late at this hour). I requested no backup and set no flag. Backup budget left is 2, and no slow-area backups are owed.",
+   "new_calls": [
+    "260442612"
+   ],
+   "seconds": 5.3
   },
   {
-   "time": "18:30",
+   "time": "18:26",
    "steps": [
     {
-     "time": "18:30",
+     "time": "18:26",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1160,23 +1567,47 @@
      }
     },
     {
-     "time": "18:30",
+     "time": "18:26",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "West of Twin Peaks",
+      "hour": 18
+     },
+     "output": {
+      "neighborhood": "West of Twin Peaks",
+      "neighborhood_late_percent": 47,
+      "neighborhood_calls_2022_2024": 3642,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 50,
+      "calls_at_this_hour_2022_2024": 196,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "18:26",
      "tool": "write_log",
      "input": {
-      "note": "18:30 260442639 West of Twin Peaks 44.3% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. No overdue waiting (260442612 at 8.6 min)."
+      "note": "18:26 call 260442639 West of Twin Peaks score 44.3 vs cutoff 49.5, no alert, not slow area (50% late at hour, area 47%); no backup, no flag. 260442612 waiting 5.3 min, not overdue. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442639 (West of Twin Peaks) scored 44.3% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I requested no backup and set no flag. No waiting call is overdue; the longest wait is 260442612 at 8.6 min. One backup is left and no slow-area backups are owed."
+   "summary": "Call 260442639 (West of Twin Peaks) scored 44.3 against the 49.5 cut-off, so it is not an alert. The area is not slow (47% late overall, 50% at this hour). I requested no backup and set no flag. Nothing else is overdue: call 260442612 has waited 5.3 minutes. Backups left: 2, and none are owed to slow areas.",
+   "new_calls": [
+    "260442639"
+   ],
+   "seconds": 5.5
   },
   {
-   "time": "18:40",
+   "time": "18:36",
    "steps": [
     {
-     "time": "18:40",
+     "time": "18:36",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1196,43 +1627,86 @@
      }
     },
     {
-     "time": "18:40",
+     "time": "18:36",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442662"
+     },
+     "output": {
+      "call_number": "260442662",
+      "received": "18:36",
+      "neighborhood": "Western Addition",
+      "initial_priority": "2",
+      "initial_priority_note": "First rated priority 2 (less urgent), then upgraded to priority 3. Upgraded calls are a known delay factor.",
+      "ambulances_busy": 19,
+      "calls_in_last_hour": 17,
+      "km_to_nearest_station": 0.52,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "18:36",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Western Addition",
+      "hour": 18
+     },
+     "output": {
+      "neighborhood": "Western Addition",
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 6278,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 27,
+      "calls_at_this_hour_2022_2024": 305,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "18:36",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442662",
-      "reason": "Score 54.2% vs cut-off 49.5%, marginal alert, not slow area; upgraded from priority 2, 19 ambulances busy; no backup, last one held for a stronger alert."
+      "reason": "Score 54.2 vs cutoff 49.5 is a marginal alert; upgraded from priority 2, but area late rate is only 27% at this hour and the station is 0.52 km away, so backup was held (2 left)."
      },
      "output": {
       "ok": true,
       "call_number": "260442662",
       "action": "review",
       "status": "approved",
-      "backups_left": 1
+      "backups_left": 2
      }
     },
     {
-     "time": "18:40",
+     "time": "18:36",
      "tool": "write_log",
      "input": {
-      "note": "18:40 260442662 Western Addition 54.2% vs 49.5%: marginal alert, not slow area; no backup, flagged for review to keep last backup for stronger alert (9.6 calls expected). Budget left 1, slow-area owed 0. No overdue (260442662 waiting 3.4 min)."
+      "note": "18:36 call 260442662 Western Addition score 54.2 vs cutoff 49.5, marginal alert, not slow area (27% late at hour); no backup, flagged for review. 260442639 waiting 9.9 min, not overdue. Budget left 2, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442662 (Western Addition) scored 54.2% against the 49.5% cut-off. That makes it an alert, but only a marginal one, and it isn't in a slow area. I didn't request backup. I flagged it for review and kept the last backup for a stronger alert, since about 9.6 calls are still expected. Nothing is overdue."
+   "summary": "Call 260442662 (Western Addition) scored 54.2 against the 49.5 cut-off, so it is an alert, but only a marginal one. I didn't request backup and flagged it for review. The area was late on only 27% of calls at this hour, and the nearest station is 0.52 km away. Two backups are left for the rest of the shift, and no slow-area backups are still owed. Call 260442639 has waited 9.9 minutes and isn't overdue yet.",
+   "new_calls": [
+    "260442662"
+   ],
+   "seconds": 6.7
   },
   {
-   "time": "18:55",
+   "time": "18:50",
    "steps": [
     {
-     "time": "18:55",
+     "time": "18:50",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
-       "260442692",
-       "260442702"
+       "260442692"
       ]
      },
      "output": {
@@ -1243,7 +1717,61 @@
         "risk_score_percent": 17.2,
         "alert": false,
         "slow_area": false
-       },
+       }
+      ]
+     }
+    },
+    {
+     "time": "18:50",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Tenderloin",
+      "hour": 18
+     },
+     "output": {
+      "neighborhood": "Tenderloin",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 26826,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 24,
+      "calls_at_this_hour_2022_2024": 1139,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "18:50",
+     "tool": "write_log",
+     "input": {
+      "note": "18:50 call 260442692 Tenderloin score 17.2 vs cutoff 49.5, no alert, not slow area (24% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442692 (Tenderloin) scored 17.2 against the 49.5 cut-off, so it is not an alert. Tenderloin is not a slow area (24% late at this hour). I requested no backup and set no flag. Backups left: 2. Slow-area backups still owed: 0.",
+   "new_calls": [
+    "260442692"
+   ],
+   "seconds": 5.3
+  },
+  {
+   "time": "18:50",
+   "steps": [
+    {
+     "time": "18:50",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442702"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
        {
         "call_number": "260442702",
         "risk_score_percent": 85.8,
@@ -1254,38 +1782,62 @@
      }
     },
     {
-     "time": "18:55",
+     "time": "18:50",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Visitacion Valley",
+      "hour": 18
+     },
+     "output": {
+      "neighborhood": "Visitacion Valley",
+      "neighborhood_late_percent": 71,
+      "neighborhood_calls_2022_2024": 2039,
+      "citywide_late_percent": 35,
+      "slow_area": true,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 18,
+      "late_percent_at_this_hour": 60,
+      "calls_at_this_hour_2022_2024": 113,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "18:50",
      "tool": "request_backup",
      "input": {
       "call_number": "260442702",
-      "reason": "Score 85.8% vs cut-off 49.5%, slow area (Visitacion Valley), upgraded from priority 2, 18 ambulances busy; last backup, clear alert."
+      "reason": "PITT score 85.8% vs cut-off 49.5% in Visitacion Valley, a slow area (71% late 2022-2024, 60% at 18:00 hour), 18 ambulances busy."
      },
      "output": {
       "ok": true,
       "call_number": "260442702",
       "action": "backup",
       "status": "pending",
-      "backups_left": 0
+      "backups_left": 1
      }
     },
     {
-     "time": "18:55",
+     "time": "18:50",
      "tool": "write_log",
      "input": {
-      "note": "18:55 260442702 Visitacion Valley 85.8% vs 49.5%: clear alert, slow area, upgraded call; backup requested (last one). 260442692 Tenderloin 17.2%: no alert, not slow; no action. Budget left 0, slow-area owed 0. No overdue."
+      "note": "18:50 call 260442702 Visitacion Valley score 85.8 vs cutoff 49.5, alert, slow area (71% late); backup requested. 260442692 waiting 0.3 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "I scored both new calls and used the last backup on 260442702.\n\n- **260442702 (Visitacion Valley):** The score is 85.8% against the 49.5% cut-off, so it is a clear alert. It is also in a slow area, and it was upgraded from priority 2. I requested backup, which is pending with the dispatcher. The backup budget is now 0, and no slow-area backups are still owed.\n- **260442692 (Tenderloin):** The score is 17.2%, which is not an alert, and the area is not slow. I took no action.\n\nNeither call is overdue, and I wrote the log line."
+   "summary": "Call 260442702 (Visitacion Valley) scored 85.8% against the 49.5% cut-off, so it is an alert. It is in a slow area, and I requested backup for it. That leaves 1 backup, and no slow-area backups are still owed. No calls are overdue.",
+   "new_calls": [
+    "260442702"
+   ],
+   "seconds": 7.5
   },
   {
-   "time": "19:05",
+   "time": "19:04",
    "steps": [
     {
-     "time": "19:05",
+     "time": "19:04",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1305,38 +1857,95 @@
      }
     },
     {
-     "time": "19:05",
+     "time": "19:04",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Bayview Hunters Point",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Bayview Hunters Point",
+      "neighborhood_late_percent": 55,
+      "neighborhood_calls_2022_2024": 8782,
+      "citywide_late_percent": 35,
+      "slow_area": true,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 53,
+      "calls_at_this_hour_2022_2024": 423,
+      "simple_rule_would_alert": true
+     }
+    },
+    {
+     "time": "19:04",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442727",
-      "reason": "Slow area (Bayview Hunters Point), score 48.6% just under the 49.5% cut-off, 17 ambulances busy; no backup budget left."
+      "reason": "Slow area (Bayview Hunters Point, 53% late at 19h); score 48.6 just below cutoff 49.5, no alert; 17 ambulances busy."
      },
      "output": {
       "ok": true,
       "call_number": "260442727",
       "action": "review",
       "status": "approved",
-      "backups_left": 0
+      "backups_left": 1
      }
     },
     {
-     "time": "19:05",
+     "time": "19:04",
      "tool": "write_log",
      "input": {
-      "note": "19:05 260442727 Bayview Hunters Point 48.6% vs 49.5%: no alert, slow area; flagged for review, no backup (budget left 0, slow-area owed 0). 260442702 waiting 14.4 min, not yet overdue; escalate next briefing if still waiting."
+      "note": "19:04 call 260442727 Bayview Hunters Point score 48.6 vs cutoff 49.5, no alert, slow area (53% late at hour); no backup, flagged for review. 260442702 waiting 13.6 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "I scored the new call 260442727 (Bayview Hunters Point) at 48.6%, just under the 49.5% cut-off, so it isn't an alert. It's in a slow area, so I flagged it for review. No backup went to it because the budget is used up (0 left, and no slow-area backups are still owed). Call 260442702 has waited 14.4 minutes, so it isn't overdue yet. I'll escalate it at the next briefing if it's still waiting."
+   "summary": "Call 260442727 (Bayview Hunters Point) scored 48.6 against the 49.5 cut-off, so it is not an alert. I didn't request backup. I flagged it for review because it is in a slow area (53% late at this hour). One backup is left. Call 260442702 has waited 13.6 minutes and is not yet overdue.",
+   "new_calls": [
+    "260442727"
+   ],
+   "seconds": 6.5
   },
   {
-   "time": "19:10",
+   "time": "19:05",
    "steps": [
     {
-     "time": "19:10",
+     "time": "19:05",
+     "tool": "escalate_overdue",
+     "input": {
+      "call_number": "260442702",
+      "reason": "Call in Visitacion Valley (slow area, PITT score 85.8 vs cutoff 49.5) has waited 15.0 min with no ambulance."
+     },
+     "output": {
+      "ok": true,
+      "call_number": "260442702",
+      "action": "overdue_backup",
+      "status": "pending",
+      "backups_left": 1
+     }
+    },
+    {
+     "time": "19:05",
+     "tool": "write_log",
+     "input": {
+      "note": "19:05 call 260442702 Visitacion Valley waiting 15.0 min, overdue, escalated (no budget used). 260442727 waiting 1.4 min, not overdue. No new calls. Budget left 1, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "I escalated overdue call 260442702 (Visitacion Valley, waiting 15.0 min). The escalation is pending with the dispatcher and did not use any backup budget. There were no new calls, and 260442727 has waited only 1.4 min, so it is not overdue. One backup is left, and no slow-area backups are still owed. I wrote the shift log line.",
+   "new_calls": [],
+   "seconds": 4.3
+  },
+  {
+   "time": "19:08",
+   "steps": [
+    {
+     "time": "19:08",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1356,23 +1965,67 @@
      }
     },
     {
-     "time": "19:10",
+     "time": "19:08",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442747"
+     },
+     "output": {
+      "call_number": "260442747",
+      "received": "19:08",
+      "neighborhood": "Western Addition",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 17,
+      "calls_in_last_hour": 15,
+      "km_to_nearest_station": 0.46,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "19:08",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Western Addition",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Western Addition",
+      "neighborhood_late_percent": 26,
+      "neighborhood_calls_2022_2024": 6278,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 19,
+      "calls_at_this_hour_2022_2024": 286,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "19:08",
      "tool": "write_log",
      "input": {
-      "note": "19:10 260442747 Western Addition 17.7% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442727 waiting 5.8 min; 260442702 no longer waiting)."
+      "note": "19:08 call 260442747 Western Addition score 17.7 vs cutoff 49.5, no alert, not slow area (19% late at hour); no backup, no flag. 260442727 waiting 4.2 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442747 (Western Addition) scored 17.7%, below the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I took no action on it. No calls are overdue. The backup budget is 0 left and no slow-area backups are owed."
+   "summary": "Call 260442747 (Western Addition) scored 17.7 against the 49.5 cut-off, so it isn't an alert. It isn't in a slow area either, so I didn't request backup or flag it. Call 260442727 has waited 4.2 minutes and isn't overdue. One backup is left, and no slow-area backups are still owed.",
+   "new_calls": [
+    "260442747"
+   ],
+   "seconds": 5.9
   },
   {
-   "time": "19:20",
+   "time": "19:19",
    "steps": [
     {
-     "time": "19:20",
+     "time": "19:19",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1392,43 +2045,66 @@
      }
     },
     {
-     "time": "19:20",
+     "time": "19:19",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Sunset/Parkside",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Sunset/Parkside",
+      "neighborhood_late_percent": 55,
+      "neighborhood_calls_2022_2024": 6254,
+      "citywide_late_percent": 35,
+      "slow_area": true,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 47,
+      "calls_at_this_hour_2022_2024": 309,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "19:19",
      "tool": "flag_for_review",
      "input": {
       "call_number": "260442774",
-      "reason": "Slow area (Sunset/Parkside) with score 36.9% below the 49.5% cut-off; no alert, no backup budget left."
+      "reason": "Slow area (Sunset/Parkside, 55% late overall, 47% at 19h) with score 36.9 below cutoff 49.5, no alert; 17 ambulances busy."
      },
      "output": {
       "ok": true,
       "call_number": "260442774",
       "action": "review",
       "status": "approved",
-      "backups_left": 0
+      "backups_left": 1
      }
     },
     {
-     "time": "19:20",
+     "time": "19:19",
      "tool": "write_log",
      "input": {
-      "note": "19:20 260442774 Sunset/Parkside 36.9% vs 49.5%: no alert, slow area; flagged for review, no backup possible. Budget left 0, slow-area owed 0. No overdue (260442774 waiting 0 min)."
+      "note": "19:19 call 260442774 Sunset/Parkside score 36.9 vs cutoff 49.5, no alert, slow area (47% late at hour); no backup, flagged for review. Waiting 0 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442774 (Sunset/Parkside) scored 36.9%, below the 49.5% cut-off, so it isn't an alert. It is in a slow area, so I flagged it for review. No backups are left (0 of 6), and the slow-area floor is already met. No calls are overdue."
+   "summary": "Call 260442774 (Sunset/Parkside) scored 36.9 against the 49.5 cutoff, so it isn't an alert. I didn't request backup. It's in a slow area (55% of calls late overall, 47% at 19:00), so I flagged it for dispatcher review. It has just arrived, so it isn't overdue. One backup is left and no slow-area backups are owed.",
+   "new_calls": [
+    "260442774"
+   ],
+   "seconds": 6.1
   },
   {
-   "time": "19:35",
+   "time": "19:30",
    "steps": [
     {
-     "time": "19:35",
+     "time": "19:30",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
-       "260442809",
-       "260442807"
+       "260442809"
       ]
      },
      "output": {
@@ -1439,7 +2115,61 @@
         "risk_score_percent": 16.3,
         "alert": false,
         "slow_area": false
-       },
+       }
+      ]
+     }
+    },
+    {
+     "time": "19:30",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Tenderloin",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Tenderloin",
+      "neighborhood_late_percent": 23,
+      "neighborhood_calls_2022_2024": 26826,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 18,
+      "calls_at_this_hour_2022_2024": 1157,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "19:30",
+     "tool": "write_log",
+     "input": {
+      "note": "19:30 call 260442809 Tenderloin score 16.3 vs cutoff 49.5, no alert, not slow area (18% late at hour); no backup, no flag. 260442774 waiting 10.4 min, not overdue. Budget left 1, slow-area owed 0."
+     },
+     "output": {
+      "ok": true
+     }
+    }
+   ],
+   "summary": "Call 260442809 (Tenderloin) scored 16.3 against the 49.5 cut-off, so it isn't an alert. Tenderloin isn't a slow area (18% late at this hour), so I didn't back it up or flag it. Call 260442774 has waited 10.4 minutes and isn't overdue. One backup is left and no slow-area backups are owed.",
+   "new_calls": [
+    "260442809"
+   ],
+   "seconds": 5.4
+  },
+  {
+   "time": "19:30",
+   "steps": [
+    {
+     "time": "19:30",
+     "tool": "score_calls",
+     "input": {
+      "call_numbers": [
+       "260442807"
+      ]
+     },
+     "output": {
+      "alert_cutoff_percent": 49.5,
+      "calls": [
        {
         "call_number": "260442807",
         "risk_score_percent": 24.8,
@@ -1450,23 +2180,27 @@
      }
     },
     {
-     "time": "19:35",
+     "time": "19:30",
      "tool": "write_log",
      "input": {
-      "note": "19:35 260442809 Tenderloin 16.3% and 260442807 South of Market 24.8% vs 49.5%: no alerts, not slow areas; no action. Budget left 0, slow-area owed 0. No overdue (both waiting under 5 min)."
+      "note": "19:30 call 260442807 South of Market score 24.8 vs cutoff 49.5, no alert, not slow area; no backup, no flag. 260442774 waiting 10.6 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Both new calls scored below the 49.5% cut-off and neither is in a slow area, so I took no action on them. 260442809 (Tenderloin) scored 16.3% and 260442807 (South of Market) scored 24.8%. Backup budget is 0 left, no slow-area backups are owed, and neither call is overdue (both waiting under 5 minutes)."
+   "summary": "Call 260442807 (South of Market) scored 24.8 against the alert cut-off of 49.5. It is not an alert and not in a slow area, so I didn't request backup or flag it. Call 260442774 has waited 10.6 minutes and isn't overdue yet. One backup is left, and no backups are still owed to slow areas.",
+   "new_calls": [
+    "260442807"
+   ],
+   "seconds": 5.3
   },
   {
-   "time": "19:40",
+   "time": "19:36",
    "steps": [
     {
-     "time": "19:40",
+     "time": "19:36",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1486,23 +2220,67 @@
      }
     },
     {
-     "time": "19:40",
+     "time": "19:36",
+     "tool": "call_details",
+     "input": {
+      "call_number": "260442818"
+     },
+     "output": {
+      "call_number": "260442818",
+      "received": "19:36",
+      "neighborhood": "Inner Sunset",
+      "initial_priority": "3",
+      "initial_priority_note": "Rated priority 3 (emergency) from the start.",
+      "ambulances_busy": 20,
+      "calls_in_last_hour": 10,
+      "km_to_nearest_station": 0.67,
+      "day_of_week": "Friday",
+      "is_raining": false,
+      "is_holiday": false
+     }
+    },
+    {
+     "time": "19:36",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Inner Sunset",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Inner Sunset",
+      "neighborhood_late_percent": 34,
+      "neighborhood_calls_2022_2024": 1899,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 33,
+      "calls_at_this_hour_2022_2024": 101,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "19:36",
      "tool": "write_log",
      "input": {
-      "note": "19:40 260442818 Inner Sunset 24.1% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (waiting 3.1 min)."
+      "note": "19:36 call 260442818 Inner Sunset score 24.1 vs cutoff 49.5, no alert, not slow area (33% late at hour); no backup, no flag. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442818 (Inner Sunset) scored 24.1% against the 49.5% cut-off. That is not an alert, and it is not a slow area, so I took no action. The backup budget is used up (0 left) and no slow-area backups are still owed. No call is overdue: this one has waited 3.1 minutes."
+   "summary": "Call 260442818 (Inner Sunset) scored 24.1 against the 49.5 cutoff, so it isn't an alert. The area isn't slow (33% late at this hour), so I sent no backup and no flag. One backup is left, and the slow-area floor is already met. The two other waiting calls aren't overdue.",
+   "new_calls": [
+    "260442818"
+   ],
+   "seconds": 3.4
   },
   {
-   "time": "19:45",
+   "time": "19:42",
    "steps": [
     {
-     "time": "19:45",
+     "time": "19:42",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1522,23 +2300,47 @@
      }
     },
     {
-     "time": "19:45",
+     "time": "19:42",
+     "tool": "get_area_history",
+     "input": {
+      "neighborhood": "Nob Hill",
+      "hour": 19
+     },
+     "output": {
+      "neighborhood": "Nob Hill",
+      "neighborhood_late_percent": 27,
+      "neighborhood_calls_2022_2024": 4996,
+      "citywide_late_percent": 35,
+      "slow_area": false,
+      "slow_area_definition": "half or more of 2022-2024 calls in the neighbourhood were late",
+      "hour": 19,
+      "late_percent_at_this_hour": 22,
+      "calls_at_this_hour_2022_2024": 245,
+      "simple_rule_would_alert": false
+     }
+    },
+    {
+     "time": "19:42",
      "tool": "write_log",
      "input": {
-      "note": "19:45 260442845 Nob Hill 20.0% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442818 waiting 8.1 min, 260442845 waiting 2.0 min)."
+      "note": "19:42 call 260442845 Nob Hill score 20.0 vs cutoff 49.5, no alert, not slow area (22% late at hour); no backup, no flag. 260442818 waiting 6.1 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442845 (Nob Hill) scored 20.0% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I took no action. The backup budget is used up (0 left) and no slow-area backups are owed. No call is overdue: the longest wait is 260442818 at 8.1 minutes."
+   "summary": "Call 260442845 (Nob Hill) scored 20.0 against the 49.5 cut-off, so it isn't an alert. It isn't in a slow area either (22% late at this hour). I didn't request backup or flag it. One backup is left, and no slow-area backups are still owed. No waiting call is overdue.",
+   "new_calls": [
+    "260442845"
+   ],
+   "seconds": 5.0
   },
   {
-   "time": "19:50",
+   "time": "19:49",
    "steps": [
     {
-     "time": "19:50",
+     "time": "19:49",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1558,23 +2360,27 @@
      }
     },
     {
-     "time": "19:50",
+     "time": "19:49",
      "tool": "write_log",
      "input": {
-      "note": "19:50 260442867 Financial District/South Beach 25.1% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442845 waiting 7.0 min, 260442867 waiting 0.5 min)."
+      "note": "19:49 call 260442867 Financial District/South Beach score 25.1 vs cutoff 49.5, no alert, not slow area; no backup, no flag. 260442845 waiting 6.5 min, not overdue. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442867 (Financial District/South Beach) scored 25.1% against the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I took no action. The backup budget is used up (0 left), and no slow-area backups are still owed. No calls are overdue: the longest wait is 260442845 at 7.0 minutes."
+   "summary": "Call 260442867 (Financial District/South Beach) scored 25.1 against the 49.5 cut-off. That is not an alert, and it isn't a slow area, so I requested no backup and added no flag. Call 260442845 has waited 6.5 minutes and isn't overdue. One backup is left, and no slow-area backups are still owed.",
+   "new_calls": [
+    "260442867"
+   ],
+   "seconds": 5.5
   },
   {
-   "time": "20:00",
+   "time": "19:55",
    "steps": [
     {
-     "time": "20:00",
+     "time": "19:55",
      "tool": "score_calls",
      "input": {
       "call_numbers": [
@@ -1594,246 +2400,300 @@
      }
     },
     {
-     "time": "20:00",
+     "time": "19:55",
      "tool": "write_log",
      "input": {
-      "note": "20:00 260442874 Noe Valley 39.7% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (waiting 4.3 min). Shift ended."
+      "note": "19:55 call 260442874 Noe Valley score 39.7 vs cutoff 49.5, no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0."
      },
      "output": {
       "ok": true
      }
     }
    ],
-   "summary": "Call 260442874 (Noe Valley) scored 39.7%, below the 49.5% cut-off. It isn't an alert and isn't in a slow area, so I took no action. It has waited 4.3 minutes, so it isn't overdue. No backup budget is left, and no slow-area backups are owed. I wrote the shift log line."
+   "summary": "Call 260442874 (Noe Valley) scored 39.7 against the 49.5 cut-off. That is not an alert, and it isn't a slow area, so I requested no backup and set no flag. One backup is left, and no slow-area backups are owed.",
+   "new_calls": [
+    "260442874"
+   ],
+   "seconds": 5.5
   }
  ],
  "log": [
   {
+   "time": "16:11",
+   "note": "16:11 call 260442200 Inner Richmond score 27.9 vs cutoff 49.5, no alert, not slow area; no action. Budget left 6, slow-area owed 2."
+  },
+  {
    "time": "16:15",
-   "note": "16:15 Call 260442200 (Inner Richmond) scored 27.9% vs cut-off 49.5%, not an alert and not slow area; no backup. Budget left 6, slow-area owed 2."
+   "note": "16:15 call 260442217 Tenderloin score 28.4 vs cutoff 49.5, no alert, not slow area (23% late); no action. Budget left 6, slow-area owed 2."
+  },
+  {
+   "time": "16:16",
+   "note": "16:16 call 260442228 Sunset/Parkside score 61.6 vs cutoff 49.5, alert, slow area (66% late at hour); requested backup. Budget left 5, slow-area owed 1."
   },
   {
    "time": "16:20",
-   "note": "16:20 Backup for 260442228 (Sunset, 61.6% vs 49.5%, slow area, floor). 260442217 Tenderloin 28.4% not alert, not slow; no backup. Budget left 5, slow-area owed 1."
+   "note": "16:20 call 260442244 South of Market score 80.2 vs cutoff 49.5, alert, not slow area, upgraded call, 27 busy; requested backup. Budget left 4, slow-area owed 1."
   },
   {
    "time": "16:25",
-   "note": "16:25 Backup for 260442244 (SoMa, 80.2% vs 49.5%, not slow area, upgraded call, clear alert). Budget left 4, slow-area owed 1. 260442200 at 13.7 min, watch for overdue next."
+   "note": "16:25 call 260442247 Outer Mission score 57.4 vs cutoff 49.5, alert, not slow area (49% late); no backup, flagged for review to save budget. Budget left 4, slow-area owed 1."
   },
   {
-   "time": "16:30",
-   "note": "16:30 260442247 Outer Mission 57.4% vs 49.5%, alert but modest, not slow area; no backup, flagged for review. Budget left 4, slow-area owed 1. 260442244 waiting 9 min, already backed up."
+   "time": "16:32",
+   "note": "16:32 call 260442275 Potrero Hill score 53.4 vs cutoff 49.5, marginal alert, not slow area (42% late); no backup, flagged for review to save budget. Budget left 4, slow-area owed 1."
   },
   {
    "time": "16:35",
-   "note": "16:35 260442275 Potrero Hill 53.4% vs 49.5%, alert but modest, not slow area; no backup, flagged for review. Budget left 4, slow-area owed 1. 260442244 at 14 min (already backed up), escalate if overdue next."
+   "note": "16:35 call 260442244 South of Market overdue at 15.0 min; escalated (no budget used). Budget left 4, slow-area owed 1."
   },
   {
-   "time": "16:40",
-   "note": "16:40 260442287 W. Addition 38.4% and 260442295 Marina 48.9% vs 49.5%: no alerts, not slow areas; no backup, Marina flagged as near-miss. Budget left 4, slow-area owed 1. 260442275 waiting 7.6 min."
+   "time": "16:36",
+   "note": "16:36 call 260442287 Western Addition score 38.4 vs cutoff 49.5, no alert, not slow area (26% late); no action. 260442244 already escalated. Budget left 4, slow-area owed 1."
   },
   {
-   "time": "16:45",
-   "note": "16:45 Backup for 260442300 (Bayview HP, 72.2% vs 49.5%, slow area, fills floor). 260442310 FiDi 56.3% alert but modest, not slow area; no backup, flagged. Budget left 3, slow-area owed 0."
+   "time": "16:37",
+   "note": "16:37 call 260442295 Marina score 48.9 vs cutoff 49.5, no alert, not slow area (40% late, 52% at this hour); no backup, flagged as close call. 260442244 already escalated. Budget left 4, slow-area owed 1."
   },
   {
-   "time": "16:55",
-   "note": "16:55 260442343 W. Addition 43.4% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. 260442310 FiDi waiting 13 min, escalate if overdue next."
+   "time": "16:41",
+   "note": "16:41 call 260442300 Bayview HP score 72.2 vs cutoff 49.5, slow area (57% late at hour); backup requested, covers slow-area floor. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:10",
-   "note": "17:10 260442394 Mission 23.8% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
+   "time": "16:42",
+   "note": "16:42 call 260442310 Financial District score 56.3 vs cutoff 49.5, alert but marginal, not slow area (44% late at hour); no backup, flagged for review. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:20",
-   "note": "17:20 260442411 Hayes Valley 38.7% and 260442421 Mission 33.7% vs 49.5%: no alerts, not slow areas; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
+   "time": "16:54",
+   "note": "16:54 call 260442343 Western Addition score 43.4 vs cutoff 49.5, no alert, not slow area (31% late at hour); no action. 260442310 waiting 12.4 min, not yet overdue. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:30",
-   "note": "17:30 260442453 Hayes Valley 39.5% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 3, slow-area owed 0. No overdue calls."
+   "time": "17:09",
+   "note": "17:09 call 260442394 Mission score 23.8 vs cutoff 49.5, no alert, not slow area (25% late at hour); no action. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:35",
-   "note": "17:35 260442472 Outer Mission 64.6% vs 49.5%: clear alert, not slow area; backup requested (29 ambulances busy). Budget left 2, slow-area owed 0. 260442453 waiting 7 min, no overdue."
+   "time": "17:16",
+   "note": "17:16 call 260442411 Hayes Valley score 38.7 vs cutoff 49.5, no alert, not slow area (33% late at hour); no action. 260442394 waiting 6.9 min, not overdue. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:45",
-   "note": "17:45 260442498 Bayview HP 56.9% vs 49.5%, alert, slow area: backup requested. 260442453 Hayes Valley waiting 17.1 min: escalated overdue. Budget left 1, slow-area owed 0."
+   "time": "17:19",
+   "note": "17:19 call 260442421 Mission score 33.7 vs cutoff 49.5, no alert, not slow area; no action. 260442411 waiting 2.7 min, not overdue. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "17:50",
-   "note": "17:50 260442526 Marina 50.4% vs 49.5%: marginal alert, not slow area; no backup, flagged for review to keep last backup for stronger alert. Budget left 1, slow-area owed 0. 260442498 waiting 8.8 min, no overdue."
+   "time": "17:27",
+   "note": "17:27 call 260442453 Hayes Valley score 39.5 vs cutoff 49.5, no alert, not slow area (33% late at hour); no action. Budget left 3, slow-area owed 0."
   },
   {
-   "time": "18:15",
-   "note": "18:15 260442581 Western Addition 25.9% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. 260442581 waiting 4 min, no overdue."
+   "time": "17:34",
+   "note": "17:34 call 260442472 Outer Mission score 64.6 vs cutoff 49.5, clear alert, 51% late at hour, 29 busy; requested backup. 260442453 waiting 6.7 min, not overdue. Budget left 2, slow-area owed 0."
   },
   {
-   "time": "18:25",
-   "note": "18:25 260442612 South of Market 23.2% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. 260442612 waiting 3.6 min, no overdue."
+   "time": "17:41",
+   "note": "17:41 call 260442498 Bayview Hunters Point score 56.9 vs cutoff 49.5, alert, slow area (50% late at hour); only modestly above cutoff, floor already met, so no backup, flagged for review. 260442453 waiting 13.3 min, not yet overdue. Budget left 2, slow-area owed 0."
   },
   {
-   "time": "18:30",
-   "note": "18:30 260442639 West of Twin Peaks 44.3% vs 49.5%: no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0. No overdue waiting (260442612 at 8.6 min)."
+   "time": "17:42",
+   "note": "17:42 call 260442453 Hayes Valley waiting 15.0 min, overdue; escalated (no budget used). 260442498 waiting 1.7 min, not overdue. Budget left 2, slow-area owed 0."
   },
   {
-   "time": "18:40",
-   "note": "18:40 260442662 Western Addition 54.2% vs 49.5%: marginal alert, not slow area; no backup, flagged for review to keep last backup for stronger alert (9.6 calls expected). Budget left 1, slow-area owed 0. No overdue (260442662 waiting 3.4 min)."
+   "time": "17:47",
+   "note": "17:47 call 260442526 Marina score 50.4 vs cutoff 49.5, marginal alert, not slow area (55% late at hour); no backup, flagged for review. 260442453 waiting 19.6 min already escalated; 260442498 waiting 6.3 min. Budget left 2, slow-area owed 0."
   },
   {
-   "time": "18:55",
-   "note": "18:55 260442702 Visitacion Valley 85.8% vs 49.5%: clear alert, slow area, upgraded call; backup requested (last one). 260442692 Tenderloin 17.2%: no alert, not slow; no action. Budget left 0, slow-area owed 0. No overdue."
+   "time": "18:11",
+   "note": "18:11 call 260442581 Western Addition score 25.9 vs cutoff 49.5, no alert, not slow area (27% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
+  },
+  {
+   "time": "18:21",
+   "note": "18:21 call 260442612 South of Market score 23.2 vs cutoff 49.5, no alert, not slow area (28% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
+  },
+  {
+   "time": "18:26",
+   "note": "18:26 call 260442639 West of Twin Peaks score 44.3 vs cutoff 49.5, no alert, not slow area (50% late at hour, area 47%); no backup, no flag. 260442612 waiting 5.3 min, not overdue. Budget left 2, slow-area owed 0."
+  },
+  {
+   "time": "18:36",
+   "note": "18:36 call 260442662 Western Addition score 54.2 vs cutoff 49.5, marginal alert, not slow area (27% late at hour); no backup, flagged for review. 260442639 waiting 9.9 min, not overdue. Budget left 2, slow-area owed 0."
+  },
+  {
+   "time": "18:50",
+   "note": "18:50 call 260442692 Tenderloin score 17.2 vs cutoff 49.5, no alert, not slow area (24% late at hour); no backup, no flag. Budget left 2, slow-area owed 0."
+  },
+  {
+   "time": "18:50",
+   "note": "18:50 call 260442702 Visitacion Valley score 85.8 vs cutoff 49.5, alert, slow area (71% late); backup requested. 260442692 waiting 0.3 min, not overdue. Budget left 1, slow-area owed 0."
+  },
+  {
+   "time": "19:04",
+   "note": "19:04 call 260442727 Bayview Hunters Point score 48.6 vs cutoff 49.5, no alert, slow area (53% late at hour); no backup, flagged for review. 260442702 waiting 13.6 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
    "time": "19:05",
-   "note": "19:05 260442727 Bayview Hunters Point 48.6% vs 49.5%: no alert, slow area; flagged for review, no backup (budget left 0, slow-area owed 0). 260442702 waiting 14.4 min, not yet overdue; escalate next briefing if still waiting."
+   "note": "19:05 call 260442702 Visitacion Valley waiting 15.0 min, overdue, escalated (no budget used). 260442727 waiting 1.4 min, not overdue. No new calls. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:10",
-   "note": "19:10 260442747 Western Addition 17.7% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442727 waiting 5.8 min; 260442702 no longer waiting)."
+   "time": "19:08",
+   "note": "19:08 call 260442747 Western Addition score 17.7 vs cutoff 49.5, no alert, not slow area (19% late at hour); no backup, no flag. 260442727 waiting 4.2 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:20",
-   "note": "19:20 260442774 Sunset/Parkside 36.9% vs 49.5%: no alert, slow area; flagged for review, no backup possible. Budget left 0, slow-area owed 0. No overdue (260442774 waiting 0 min)."
+   "time": "19:19",
+   "note": "19:19 call 260442774 Sunset/Parkside score 36.9 vs cutoff 49.5, no alert, slow area (47% late at hour); no backup, flagged for review. Waiting 0 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:35",
-   "note": "19:35 260442809 Tenderloin 16.3% and 260442807 South of Market 24.8% vs 49.5%: no alerts, not slow areas; no action. Budget left 0, slow-area owed 0. No overdue (both waiting under 5 min)."
+   "time": "19:30",
+   "note": "19:30 call 260442809 Tenderloin score 16.3 vs cutoff 49.5, no alert, not slow area (18% late at hour); no backup, no flag. 260442774 waiting 10.4 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:40",
-   "note": "19:40 260442818 Inner Sunset 24.1% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (waiting 3.1 min)."
+   "time": "19:30",
+   "note": "19:30 call 260442807 South of Market score 24.8 vs cutoff 49.5, no alert, not slow area; no backup, no flag. 260442774 waiting 10.6 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:45",
-   "note": "19:45 260442845 Nob Hill 20.0% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442818 waiting 8.1 min, 260442845 waiting 2.0 min)."
+   "time": "19:36",
+   "note": "19:36 call 260442818 Inner Sunset score 24.1 vs cutoff 49.5, no alert, not slow area (33% late at hour); no backup, no flag. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "19:50",
-   "note": "19:50 260442867 Financial District/South Beach 25.1% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (260442845 waiting 7.0 min, 260442867 waiting 0.5 min)."
+   "time": "19:42",
+   "note": "19:42 call 260442845 Nob Hill score 20.0 vs cutoff 49.5, no alert, not slow area (22% late at hour); no backup, no flag. 260442818 waiting 6.1 min, not overdue. Budget left 1, slow-area owed 0."
   },
   {
-   "time": "20:00",
-   "note": "20:00 260442874 Noe Valley 39.7% vs 49.5%: no alert, not slow area; no action. Budget left 0, slow-area owed 0. No overdue (waiting 4.3 min). Shift ended."
+   "time": "19:49",
+   "note": "19:49 call 260442867 Financial District/South Beach score 25.1 vs cutoff 49.5, no alert, not slow area; no backup, no flag. 260442845 waiting 6.5 min, not overdue. Budget left 1, slow-area owed 0."
+  },
+  {
+   "time": "19:55",
+   "note": "19:55 call 260442874 Noe Valley score 39.7 vs cutoff 49.5, no alert, not slow area; no backup, no flag. Budget left 1, slow-area owed 0."
   }
  ],
  "report": {
   "calls": 33,
   "late_calls": 13,
   "backup_budget": 6,
-  "backups_sent": 6,
-  "backups_on_late_calls": 3,
-  "slow_area_backups": 4,
-  "reviews": 8,
+  "backups_sent": 5,
+  "backups_on_late_calls": 2,
+  "slow_area_backups": 3,
+  "reviews": 9,
   "late_calls_flagged": 7,
-  "overdue_escalations": 1,
+  "overdue_escalations": 3,
   "escalated_calls_that_waited_20_plus_min": 1,
   "pitt_alerts_in_shift": 11
  },
  "actions": [
   {
-   "time": "16:20",
+   "time": "16:16",
    "call_number": "260442228",
    "kind": "backup",
-   "reason": "PITT score 61.6% vs cut-off 49.5% (alert) in slow-area Sunset/Parkside, 66% of 4pm calls late 2022-2024; counts toward slow-area floor.",
+   "reason": "Score 61.6% vs cut-off 49.5% (alert) in Sunset/Parkside, a slow area (66% late at 16h, 24 ambulances busy); counts toward slow-area floor.",
+   "status": "approved"
+  },
+  {
+   "time": "16:20",
+   "call_number": "260442244",
+   "kind": "backup",
+   "reason": "Score 80.2% vs cut-off 49.5% (clear alert), upgraded from priority 2, 27 ambulances busy, 24 calls in last hour.",
    "status": "approved"
   },
   {
    "time": "16:25",
-   "call_number": "260442244",
-   "kind": "backup",
-   "reason": "PITT score 80.2% vs cut-off 49.5% (clear alert), South of Market, upgraded call, 27 ambulances busy, waiting 4 min.",
+   "call_number": "260442247",
+   "kind": "review",
+   "reason": "Alert at 57.4 vs cutoff 49.5, only modestly above; Outer Mission not a slow area (49% late, 59% at 16h); backup held for stronger alerts and the owed slow-area call, 4 left with ~26 calls expected.",
    "status": "approved"
   },
   {
-   "time": "16:30",
-   "call_number": "260442247",
+   "time": "16:32",
+   "call_number": "260442275",
    "kind": "review",
-   "reason": "Score 57.4% vs cut-off 49.5% (alert) but only modestly above it, not a slow area; no backup now with 4 left and about 25 calls expected.",
+   "reason": "Score 53.4 vs cutoff 49.5 (alert, marginal), Potrero Hill not slow area (42% late); no backup to save budget (4 left, 1 slow-area owed, ~25 calls expected).",
    "status": "approved"
   },
   {
    "time": "16:35",
-   "call_number": "260442275",
-   "kind": "review",
-   "reason": "Alert but modest: score 53.4% vs cut-off 49.5%, Potrero Hill not a slow area (42% late at this hour); backup held for stronger alerts, 4 left.",
+   "call_number": "260442244",
+   "kind": "overdue_backup",
+   "reason": "Waiting 15.0 min with no ambulance; PITT score 80.2 vs cut-off 49.5, upgraded call, 27 ambulances busy.",
    "status": "approved"
   },
   {
-   "time": "16:40",
+   "time": "16:37",
    "call_number": "260442295",
    "kind": "review",
-   "reason": "Score 48.9% just under the 49.5% cut-off; Marina is not a slow area, but 52% of 4pm-hour calls there were late in 2022-2024.",
+   "reason": "Score 48.9% is just under the 49.5% cut-off (not an alert). Marina is not a slow area, but 52% of 16:00-hour calls there were late in 2022-2024.",
    "status": "approved"
   },
   {
-   "time": "16:45",
+   "time": "16:41",
    "call_number": "260442300",
    "kind": "backup",
-   "reason": "Score 72.2% vs 49.5% cut-off, slow area (Bayview Hunters Point, 57% late at this hour), fills owed slow-area floor; waiting 4 min.",
+   "reason": "Score 72.2% vs cut-off 49.5% in Bayview Hunters Point (slow area, 57% late at 16h); also covers the owed slow-area floor.",
    "status": "approved"
   },
   {
-   "time": "16:45",
+   "time": "16:42",
    "call_number": "260442310",
    "kind": "review",
-   "reason": "Alert 56.3% vs 49.5% cut-off but modest, not slow area; no backup given, budget kept for stronger alerts.",
+   "reason": "Score 56.3 vs cutoff 49.5 (alert) but only modestly above; not a slow area (44% late at hour 16); no backup given with 3 left and about 24 calls expected.",
    "status": "approved"
   },
   {
-   "time": "17:35",
+   "time": "17:34",
    "call_number": "260442472",
    "kind": "backup",
-   "reason": "PITT risk 64.6% vs cut-off 49.5% (15 points above), Outer Mission, 29 ambulances busy and 27 calls in the last hour.",
+   "reason": "Score 64.6% vs cut-off 49.5% (alert), Outer Mission 51% late at hour 17, 29 ambulances busy.",
    "status": "approved"
   },
   {
-   "time": "17:45",
+   "time": "17:41",
+   "call_number": "260442498",
+   "kind": "review",
+   "reason": "Slow-area (Bayview Hunters Point, 50% late at hour 17) alert, score 56.9 vs cutoff 49.5, only modestly above cutoff; backup held with 2 left and ~16 calls expected, dispatcher please watch the wait.",
+   "status": "approved"
+  },
+  {
+   "time": "17:42",
    "call_number": "260442453",
    "kind": "overdue_backup",
-   "reason": "Hayes Valley call has waited 17.1 minutes with no ambulance, past the 15-minute overdue threshold.",
+   "reason": "Hayes Valley call has waited 15.0 minutes with no ambulance, past the 10-minute standard.",
    "status": "approved"
   },
   {
-   "time": "17:45",
-   "call_number": "260442498",
-   "kind": "backup",
-   "reason": "Score 56.9% vs 49.5% cut-off in Bayview Hunters Point (slow area, 55% late historically), 25 ambulances busy, waiting 3.8 min.",
-   "status": "approved"
-  },
-  {
-   "time": "17:50",
+   "time": "17:47",
    "call_number": "260442526",
    "kind": "review",
-   "reason": "Score 50.4% vs 49.5% cut-off, only marginally above; Marina not a slow area; last backup held for a stronger alert with ~15 calls still expected.",
+   "reason": "Score 50.4 vs cutoff 49.5, barely an alert, Marina not a slow area (55% late at hour 17); not backed up to conserve 2 remaining backups.",
    "status": "approved"
   },
   {
-   "time": "18:40",
+   "time": "18:36",
    "call_number": "260442662",
    "kind": "review",
-   "reason": "Score 54.2% vs cut-off 49.5%, marginal alert, not slow area; upgraded from priority 2, 19 ambulances busy; no backup, last one held for a stronger alert.",
+   "reason": "Score 54.2 vs cutoff 49.5 is a marginal alert; upgraded from priority 2, but area late rate is only 27% at this hour and the station is 0.52 km away, so backup was held (2 left).",
    "status": "approved"
   },
   {
-   "time": "18:55",
+   "time": "18:50",
    "call_number": "260442702",
    "kind": "backup",
-   "reason": "Score 85.8% vs cut-off 49.5%, slow area (Visitacion Valley), upgraded from priority 2, 18 ambulances busy; last backup, clear alert.",
+   "reason": "PITT score 85.8% vs cut-off 49.5% in Visitacion Valley, a slow area (71% late 2022-2024, 60% at 18:00 hour), 18 ambulances busy.",
+   "status": "approved"
+  },
+  {
+   "time": "19:04",
+   "call_number": "260442727",
+   "kind": "review",
+   "reason": "Slow area (Bayview Hunters Point, 53% late at 19h); score 48.6 just below cutoff 49.5, no alert; 17 ambulances busy.",
    "status": "approved"
   },
   {
    "time": "19:05",
-   "call_number": "260442727",
-   "kind": "review",
-   "reason": "Slow area (Bayview Hunters Point), score 48.6% just under the 49.5% cut-off, 17 ambulances busy; no backup budget left.",
+   "call_number": "260442702",
+   "kind": "overdue_backup",
+   "reason": "Call in Visitacion Valley (slow area, PITT score 85.8 vs cutoff 49.5) has waited 15.0 min with no ambulance.",
    "status": "approved"
   },
   {
-   "time": "19:20",
+   "time": "19:19",
    "call_number": "260442774",
    "kind": "review",
-   "reason": "Slow area (Sunset/Parkside) with score 36.9% below the 49.5% cut-off; no alert, no backup budget left.",
+   "reason": "Slow area (Sunset/Parkside, 55% late overall, 47% at 19h) with score 36.9 below cutoff 49.5, no alert; 17 ambulances busy.",
    "status": "approved"
   }
  ]

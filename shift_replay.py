@@ -1,9 +1,10 @@
 """Replay a real dispatch shift, call by call, on a clock.
 
 The replay feeds real 2026 calls (assets/shift_calls.csv.gz) to the agent in the order they
-arrived. Every 5 minutes of replay time the agent gets a briefing: the new calls, the calls
-still waiting for an ambulance, and the state of the shift's backup budget. It then uses the
-tools below to look into calls and act.
+arrived. The agent is woken by events, as a dispatcher would be: each time a new call
+arrives, and each time a call still waiting reaches 15 minutes without an ambulance. Each
+time it gets a briefing: the new calls, the calls still waiting for an ambulance, and the
+state of the shift's backup budget. It then uses the tools below to look into calls and act.
 
 What the agent can and cannot see is the same as a dispatcher at that moment:
 - it sees each call's record when the call arrives, never the outcome;
@@ -26,7 +27,6 @@ import pandas as pd
 from pitt_tools import DAYS, _priority_note, _reference, get_area_history, search_guidance
 
 HERE = Path(__file__).parent
-TICK_MIN = 5             # the agent is briefed every 5 minutes of replay time
 OVERDUE_MIN = 15         # a call with no ambulance after this long is overdue
 BUDGET_SHARE = 0.20      # backup budget: 20% of the calls expected in the shift (Project 1)
 FLOOR_SHARE = 0.25       # share of the budget kept for slow-area calls (equity floor)
@@ -104,7 +104,7 @@ class ShiftReplay:
 
     def arrived_by_now(self):
         calls = self._calls()
-        return calls[calls["time"] < self.clock]
+        return calls[calls["time"] <= self.clock]
 
     def needs_agent(self, brief):
         """Wake the model only for new calls or an overdue call not yet escalated."""
@@ -115,12 +115,29 @@ class ShiftReplay:
     def finished(self):
         return self.clock >= self.end
 
-    def advance(self):
-        """Move the clock on one tick and return the briefing for the agent."""
-        before = self.clock
-        self.clock = min(self.clock + pd.Timedelta(minutes=TICK_MIN), self.end)
+    def next_event(self):
+        """When the agent should next be woken: the next call to arrive, or the next moment a
+        call already seen reaches the overdue mark. The shift end if neither comes first."""
         calls = self._calls()
-        new = calls[(calls["time"] >= before) & (calls["time"] < self.clock)]
+        times = [self.end]
+        upcoming = calls[~calls.index.isin(self.seen) & (calls["time"] >= self.clock)]
+        if len(upcoming):
+            times.append(upcoming["time"].min())
+        escalated = {a.call_number for a in self.actions if a.kind == "overdue_backup"}
+        marks = calls.loc[calls.index.isin(self.seen) & ~calls.index.isin(escalated), "time"] \
+            + pd.Timedelta(minutes=OVERDUE_MIN)
+        marks = marks[marks > self.clock]
+        if len(marks):
+            times.append(marks.min())
+        return min(times)
+
+    def advance(self):
+        """Move the clock to the next event and return the briefing for the agent."""
+        self.clock = min(self.next_event(), self.end)
+        calls = self.arrived_by_now()
+        new = calls[~calls.index.isin(self.seen)]
+        if self.clock >= self.end:      # the shift is over: calls at the end time belong to the next
+            new = new[new["time"] < self.end]
         self.seen.update(new.index)
         return self.briefing(new)
 

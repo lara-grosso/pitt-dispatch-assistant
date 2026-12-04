@@ -1,7 +1,7 @@
 """The PITT shift agent: watches a dispatch shift and manages its backup budget.
 
-Every 5 minutes of replay time (see shift_replay.py) the agent gets a briefing and decides,
-with tools, which calls to look into and what to do:
+Each time a new call arrives, or a waiting call reaches 15 minutes without an ambulance (see
+shift_replay.py), the agent gets a briefing and decides, with tools, what to look into and do:
 
     score_calls        PITT risk scores for new calls (several at once)
     call_details       the full record of one call
@@ -19,14 +19,18 @@ import json
 import os
 
 from pitt_agent import DEFAULT_MODEL, make_client
-from shift_replay import OVERDUE_MIN, TICK_MIN, ShiftReplay
+import time
+
+from shift_replay import OVERDUE_MIN, ShiftReplay
 
 MAX_STEPS_PER_TICK = 8
 MAX_TOKENS = 1200
 
 SYSTEM_PROMPT = f"""You are the PITT shift agent for the San Francisco Fire Department's EMS dispatch.
-You watch one dispatch shift. Every {TICK_MIN} minutes you get a briefing: the shift status,
-the new priority 3 medical calls, and the calls still waiting for an ambulance.
+You watch one dispatch shift. You are woken each time a new priority 3 medical call arrives
+and each time a call still waiting reaches {OVERDUE_MIN} minutes without an ambulance. Each time
+you get a briefing: the shift status, the new calls, and the calls still waiting for an ambulance.
+Decide on new calls now: a backup is most useful when it is sent early.
 
 PITT (Patients In Time Tool) scores each call for the risk that the first ambulance arrives
 more than 10 minutes after the 911 call. A score at or above the alert cut-off is an alert.
@@ -104,6 +108,7 @@ def briefing_message(shift, brief):
 
 def run_tick(shift, brief, client, model, on_event=None):
     """One briefing: let the model use tools until it has acted on everything."""
+    began = time.monotonic()
     messages = [{"role": "user", "content": briefing_message(shift, brief)}]
     steps = []
     summary = ""
@@ -125,7 +130,9 @@ def run_tick(shift, brief, client, model, on_event=None):
                 on_event(step)
             results.append({"type": "tool_result", "tool_use_id": request.id, "content": json.dumps(output)})
         messages.append({"role": "user", "content": results})
-    return {"time": shift.clock.strftime("%H:%M"), "steps": steps, "summary": summary}
+    return {"time": shift.clock.strftime("%H:%M"), "steps": steps, "summary": summary,
+            "new_calls": [c["call_number"] for c in brief["new_calls"]],
+            "seconds": round(time.monotonic() - began, 1)}
 
 
 def run_shift(start, hours=4, client=None, model=None, approve=None, on_event=None, verbose=False):
