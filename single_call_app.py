@@ -1,5 +1,7 @@
 """The single-call assistant: the agent explains one call to a dispatcher.
 
+Not part of the main app any more. Run it on its own:  streamlit run single_call_app.py
+
 This wraps the exact same agent used in demo.ipynb and evaluate.py (pitt_agent.run_assistant)
 in a page a dispatcher-leadership audience can click through, instead of a notebook. No
 agent logic lives here -- this file only displays calls and renders the agent's answer.
@@ -12,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 # On Streamlit Community Cloud the key is set as a Secret in the app's dashboard, never
