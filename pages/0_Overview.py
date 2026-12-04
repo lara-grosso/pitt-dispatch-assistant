@@ -60,6 +60,7 @@ st.markdown(
 
 st.subheader("Explore")
 st.page_link("pages/2_Shift_replay.py", label="**Shift agent**: replay a real 2026 evening shift and approve its requests", icon="🚑")
+st.page_link("pages/4_CAD_feed.py", label="**Live CAD feed**: a simulated dispatch system pushes new calls; the agent decides as they arrive", icon="📡")
 st.page_link("pages/1_Single_call.py", label="**Single-call assistant**: how the agent explains one call, on 12 test calls", icon="📞")
 st.page_link("pages/3_Results.py", label=f"**Results**: {n['shifts']} evening shifts, compared with today's first-come rule", icon="📊")
 

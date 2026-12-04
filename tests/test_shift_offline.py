@@ -121,6 +121,32 @@ def main():
             replayed = live_feed.run_feed(run["start"], run["hours"], live_feed.saved_decider(run))
             assert replayed.report() == run["report"], "saved run must replay to the same report"
             print("Saved run replays exactly in the live feed: OK")
+
+    # The CAD feed: a simulator thread pushes a real hour of calls; the agent side follows the feed
+    import tempfile
+    import threading
+    import time as _time
+    import cad_feed
+    import cad_simulator
+    feed = Path(tempfile.mkdtemp()) / "cad_feed.jsonl"
+    sim = threading.Thread(target=cad_simulator.run, args=("replay", START, 1, 240),
+                           kwargs=dict(feed=feed, quiet=True), daemon=True)
+    sim.start()
+    _time.sleep(0.2)
+    ref2 = [None]
+    decide = cad_feed.rule_decider()
+    shift = cad_feed.follow(lambda s, b: (ref2.__setitem__(0, s), decide(s, b))[1],
+                            reader=cad_feed.FeedReader(feed), poll=0.05)
+    sim.join(5)
+    expected = sr.ShiftReplay(START, 1)._calls()
+    assert set(shift.rows) == set(expected.index), "every call pushed must reach the agent"
+    assert shift.report()["overdue_escalations"] >= 1, "the overdue call at 16:36 must be escalated"
+    print(f"CAD feed, simulator to agent: OK ({len(shift.rows)} calls, "
+          f"{shift.report()['overdue_escalations']} escalated)")
+    generated = cad_simulator.generate_calls(sr.pd.Timestamp(START), sr.pd.Timestamp(START) + sr.pd.Timedelta(hours=4), seed=1)
+    assert generated and all(c["call_number"].startswith("SIM") for _, c, _ in generated)
+    assert all("actual_wait_min" not in c and "risk_score" not in c for _, c, _ in generated), "no outcome in a call"
+    print(f"Generated calls: OK ({len(generated)} in 4 hours, no outcomes on the dispatcher's screen)")
     print("\nAll shift checks passed.")
 
 

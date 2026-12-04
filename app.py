@@ -20,6 +20,7 @@ except Exception:
 pages = [
     st.Page("pages/0_Overview.py", title="Overview", icon="🏠", default=True),
     st.Page("pages/2_Shift_replay.py", title="Shift agent", icon="🚑", url_path="Shift_replay"),
+    st.Page("pages/4_CAD_feed.py", title="Live CAD feed", icon="📡", url_path="CAD_feed"),
     st.Page("pages/1_Single_call.py", title="Single-call assistant", icon="📞", url_path="Single_call"),
     st.Page("pages/3_Results.py", title="Results", icon="📊", url_path="Results"),
 ]
