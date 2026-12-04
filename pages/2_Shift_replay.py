@@ -1,13 +1,16 @@
-"""Shift replay: watch the PITT shift agent run a real 2026 dispatch shift.
+"""Shift agent: watch the PITT shift agent run a real 2026 dispatch shift.
 
-Each click moves the clock to the next event: a new call, or a call reaching 15 minutes
-without an ambulance. The agent scores the new calls, decides where to
-spend the shift's backup budget, flags calls for review and escalates calls that have waited
-too long. Backup requests wait here for the dispatcher (you) to approve or reject.
+Four modes:
+  Live, saved run     the shift plays on a running clock; calls arrive in real time order and
+                      the agent's recorded decisions appear as they were made. No API key.
+  Live, Claude now    the same live view, but Claude decides each call as it arrives.
+  Step by step        each click moves to the next event; you approve or reject each request.
+  Full log            every briefing of a saved run, with all tool calls.
 
-A run saved by evaluate_shift.py (outputs/shift_runs/*.json) can be played back without an
-API key, which is safer for a recorded demo.
+Saved runs come from evaluate_shift.py --agent (outputs/shift_runs/*.json).
 """
+import html
+import time
 import json
 import os
 import sys
@@ -29,6 +32,7 @@ from pitt_agent import DEFAULT_MODEL, make_client  # noqa: E402
 from shift_agent import run_tick  # noqa: E402
 from shift_replay import ShiftReplay, load_stream  # noqa: E402
 from app_common import footer  # noqa: E402
+from live_feed import describe_tick, live_decider, saved_decider, waiting_at  # noqa: E402
 
 st.set_page_config(page_title="PITT shift replay", page_icon="🚑", layout="wide")
 KIND_LABEL = {"backup": "BACKUP", "overdue_backup": "OVERDUE", "review": "REVIEW"}
@@ -40,8 +44,9 @@ st.caption("Real 2026 San Francisco priority 3 medical calls, replayed in the or
 
 runs_dir = ROOT / "outputs" / "shift_runs"
 saved = sorted(runs_dir.glob("*.json")) if runs_dir.exists() else []
-mode = st.radio("Mode", ["Live agent (needs API key)", "Play back a saved run"], horizontal=True,
-                index=1 if saved else 0)
+LIVE_SAVED, LIVE_NOW = "▶ Live: saved run (no API key)", "▶ Live: Claude decides now (API key)"
+STEP, LOG = "Step by step: you approve (API key)", "Full log of a saved run"
+mode = st.radio("Mode", [LIVE_SAVED, LIVE_NOW, STEP, LOG], horizontal=True, index=0 if saved else 1)
 
 
 def pill(kind):
@@ -62,8 +67,153 @@ def show_report(report):
                "would have shortened any wait.")
 
 
-# ---------------------------------------------------------------- playback of a saved run
-if mode == "Play back a saved run":
+FRAME = 0.25   # seconds of real time between redraws of the clock
+
+
+def live_view(start, hours, decide, speed, recorded):
+    """Play the shift on a running clock. Calls appear when they arrive; the agent decides at once."""
+    shift = ShiftReplay(pd.Timestamp(start), hours)
+    clock_ph, metrics_ph = st.empty(), st.empty()
+    left, right = st.columns([3, 2])
+    with left:
+        st.subheader("Live feed")
+        status_ph, feed_ph = st.empty(), st.empty()
+    with right:
+        st.subheader("Waiting for an ambulance")
+        wait_ph = st.empty()
+    feed = []
+
+    def draw_clock(t):
+        clock_ph.markdown(
+            f'<div style="font-size:2.4rem;font-weight:700;color:#12233F">🕒 {t:%H:%M:%S}'
+            f'<span style="font-size:1rem;font-weight:400;color:#666"> · {t:%a %d %b %Y} · '
+            f'replay at {speed}x</span></div>', unsafe_allow_html=True)
+        rows = []
+        for w in sorted(waiting_at(shift, t), key=lambda w: -w["waiting_min"]):
+            m = w["waiting_min"]
+            color = "#7A1E0E" if m >= 15 else "#C13B1F" if m >= 10 else "#12233F"
+            rows.append(f'<tr><td>{w["call_number"]}</td><td>{html.escape(w["neighborhood"])}</td>'
+                        f'<td style="color:{color};font-weight:700;text-align:right">{m:.1f} min</td></tr>')
+        wait_ph.markdown('<table style="width:100%">' + "".join(rows) + "</table>" if rows
+                         else "No one is waiting.", unsafe_allow_html=True)
+
+    def draw_metrics():
+        s = shift.status()
+        with metrics_ph.container():
+            c = st.columns(4)
+            c[0].metric("Calls so far", s["calls_so_far"])
+            c[1].metric("Backups left", f"{s['backups_left']} of {s['backup_budget']}")
+            c[2].metric("Escalated at 15 min", s["overdue_escalations"])
+            c[3].metric("Slow-area backups still owed", s["slow_area_backups_still_owed"])
+
+    def draw_feed():
+        feed_ph.markdown("".join(feed[:12]), unsafe_allow_html=True)
+
+    def call_entry(card, t, decision=None):
+        head = (f'<b>{t:%H:%M:%S}</b> 📞 New call <b>{card["call_number"]}</b> · '
+                f'{html.escape(card["neighborhood"])} · priority {card["initial_priority"]} · '
+                f'{card["ambulances_busy"]} ambulances busy')
+        body = decision or '<span style="color:#666">🤖 deciding…</span>'
+        return f'<div class="pitt-card">{head}<br>{body}</div>'
+
+    t = shift.clock
+    draw_clock(t)
+    draw_metrics()
+    while not shift.finished():
+        target = min(shift.next_event(), shift.end)
+        real0, t0 = time.monotonic(), t   # the clock follows real elapsed time, so the speed holds
+        while True:
+            t = t0 + pd.Timedelta(seconds=(time.monotonic() - real0) * speed)
+            if t >= target:
+                break
+            draw_clock(t)
+            time.sleep(FRAME)
+        t = target
+        brief = shift.advance()
+        draw_clock(t)
+        if not shift.needs_agent(brief):
+            continue
+        cards = brief["new_calls"]
+        for card in cards:
+            feed.insert(0, call_entry(card, t))
+        draw_feed()
+        status_ph.info(f"🤖 The agent is deciding ({len(cards)} new call(s), "
+                       f"{len(brief['still_waiting'])} waiting)…")
+        began = time.monotonic()
+        tick = decide(shift, brief)
+        if recorded:
+            time.sleep(0.6)
+        shift.approve_all()   # a stand-in dispatcher approves every request in this view
+        secs = tick.get("seconds", round(time.monotonic() - began, 1))
+        scores, actions, note = describe_tick(tick)
+        by_call = {}
+        for a in actions:
+            by_call.setdefault(a["call_number"], []).append(a)
+        for i, card in enumerate(cards):
+            c = card["call_number"]
+            sc = scores.get(c)
+            score = (f'PITT {sc["risk_score_percent"]}%' + (" · alert" if sc["alert"] else "")
+                     + (" · slow area" if sc["slow_area"] else "")) if sc else "not scored"
+            acts = [a for a in by_call.pop(c, []) if a["kind"] != "overdue_backup"]
+            if acts:
+                dec = " ".join(f'{pill(a["kind"])} {html.escape(a["reason"])}' for a in acts if a["ok"])
+            else:
+                dec = '<span style="color:#666">no action: standard dispatch</span>'
+            feed[len(cards) - 1 - i] = call_entry(card, t, f"🤖 {score} → {dec}")
+        for c, acts in by_call.items():   # escalations and actions on calls already waiting
+            for a in acts:
+                if a["ok"]:
+                    feed.insert(0, f'<div class="pitt-card"><b>{t:%H:%M:%S}</b> 🤖 {pill(a["kind"])} call '
+                                   f'<b>{c}</b>: {html.escape(a["reason"])}</div>')
+        if note:
+            feed.insert(0, f'<div style="color:#666;font-size:0.85rem;margin:-4px 0 10px 4px">📝 {html.escape(note)}</div>')
+        status_ph.caption(f"Last decision took {secs:.1f} s" + (" (as recorded)" if recorded else ""))
+        draw_feed()
+        draw_metrics()
+    status_ph.success("End of shift.")
+    st.subheader("End of shift: what actually happened")
+    show_report(shift.report())
+
+
+# ---------------------------------------------------------------- live views
+if mode in (LIVE_SAVED, LIVE_NOW):
+    st.markdown('<style>.pitt-card{border:1px solid #D8D3C8;border-radius:10px;padding:10px 14px;'
+                'margin-bottom:8px;background:#FAF9F6;font-size:0.92rem}</style>', unsafe_allow_html=True)
+    speed = st.select_slider("Speed (replay minutes per real minute)", [30, 60, 120, 240], value=120,
+                             help="At 120x a 4-hour shift plays in about 2.5 minutes: 2 minutes of clock, plus a pause while the agent decides each time.")
+    if mode == LIVE_SAVED:
+        if not saved:
+            st.info("No saved runs yet. Run `python evaluate_shift.py --agent` with an API key to save one.")
+            st.stop()
+        choice = st.selectbox("Saved run", saved, format_func=lambda p: p.stem)
+        run = json.loads(choice.read_text())
+        st.caption(f"Recorded with {run['model']}: the decisions are the agent's own, replayed as they were made. "
+                   "Requests are approved by a stand-in dispatcher.")
+        if st.button("▶ Start the shift", type="primary"):
+            live_view(run["start"], run["hours"], saved_decider(run), speed, recorded=True)
+    else:
+        stream = load_stream()
+        days = sorted(stream["time"].dt.date.unique())
+        c1, c2, c3 = st.columns(3)
+        day = c1.selectbox("Day", days, index=days.index(pd.Timestamp("2026-02-13").date()))
+        hour = c2.selectbox("Shift starts", list(range(24)), index=16, format_func=lambda h: f"{h:02d}:00")
+        hours = c3.selectbox("Length (hours)", [1, 2, 4], index=2)
+        st.caption("Claude decides each call as it arrives: about 6 seconds per decision and roughly $1-3 for a "
+                   "4-hour shift. Requests are approved by a stand-in dispatcher; use Step by step to approve them yourself.")
+        if st.button("▶ Start the shift", type="primary"):
+            try:
+                client = make_client()
+            except RuntimeError as exc:
+                st.error(str(exc))
+                st.stop()
+            model = os.environ.get("PITT_LLM_MODEL", DEFAULT_MODEL)
+            live_view(pd.Timestamp(day) + pd.Timedelta(hours=hour), hours, live_decider(client, model),
+                      speed, recorded=False)
+    footer()
+    st.stop()
+
+# ---------------------------------------------------------------- full log of a saved run
+if mode == LOG:
     if not saved:
         st.info("No saved runs yet. Run `python evaluate_shift.py --agent` with an API key to save one.")
         st.stop()

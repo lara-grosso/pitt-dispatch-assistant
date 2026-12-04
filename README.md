@@ -43,7 +43,7 @@ event: a new call, or a call reaching 15 min ──> briefing: new calls, calls 
 
 1. Python 3.13: `pip install -r requirements.txt`. Put a Claude API key in `.env` (copy `.env.example`).
 2. `python tests/test_shift_offline.py` and `python tests/test_offline.py`: checks without a key.
-3. `streamlit run app.py`: four pages. **Overview** (the project for SFFD leadership), **Shift agent** (pick a day and start hour, step from event to event, approve or reject backup requests), **Single-call assistant** (the 12 test calls) and **Results** (the table above). Saved runs and answers in `outputs/` work without a key.
+3. `streamlit run app.py`: four pages. **Overview** (the project for SFFD leadership), **Shift agent** (a live feed: the 2026 calls arrive on a running clock and the agent decides each one as it comes, either replaying a saved run or with Claude deciding now; or step from event to event and approve each request yourself), **Single-call assistant** (the 12 test calls) and **Results** (the table above). Saved runs and answers in `outputs/` work without a key.
 4. `python evaluate_shift.py [--agent --shifts N]`: the table above; with `--agent`, also runs the agent and saves each run.
 
 ## Limitations

@@ -111,6 +111,16 @@ def main():
     print(f"Agent loop over a 4-hour shift: OK ({len(ticks)} briefings, "
           f"{sum(len(t['steps']) for t in ticks)} tool calls)")
     print(json.dumps(report, indent=1))
+
+    # The live feed replays a saved run through the same tools and ends in the same state
+    import live_feed
+    saved = sr.HERE / "outputs" / "shift_runs" / "2026-02-13_1600.json"
+    if saved.exists():
+        run = json.loads(saved.read_text())
+        if all("new_calls" in t for t in run["ticks"]):
+            replayed = live_feed.run_feed(run["start"], run["hours"], live_feed.saved_decider(run))
+            assert replayed.report() == run["report"], "saved run must replay to the same report"
+            print("Saved run replays exactly in the live feed: OK")
     print("\nAll shift checks passed.")
 
 
