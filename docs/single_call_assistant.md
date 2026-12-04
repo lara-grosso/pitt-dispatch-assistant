@@ -90,7 +90,7 @@ Results are saved to `outputs/evaluation_results.csv`, with two blank columns fo
 
 ### Version 1 results and what we changed
 
-The first run (saved as `outputs/v1_*`) gave the recommendation the rule requires on 12 of 12 calls, quoted the risk score correctly on 12 of 12, and stayed within the word limit on 12 of 12. Reading the answers showed four problems:
+The first run (its files are in the git history, commit 6c4c57f) gave the recommendation the rule requires on 12 of 12 calls, quoted the risk score correctly on 12 of 12, and stayed within the word limit on 12 of 12. Reading the answers showed four problems:
 
 | Problem found in version 1 | Change in version 2 |
 |---|---|
