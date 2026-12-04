@@ -21,7 +21,7 @@ replay clock (every 5 min) ──> briefing: new calls, calls still waiting, bud
                    └─ write_log          memory carried to the next briefing
 ```
 
-- **Budget:** 20% of the calls expected in the shift (the Project 1 alert budget). **Slow-area floor:** a quarter of the budget goes to neighbourhoods where half or more of past calls were late. The tools enforce both; the agent cannot overspend.
+- **Budget:** 20% of the calls expected in the shift (the Project 1 alert budget). **Slow-area floor:** a quarter of the budget goes to neighbourhoods where half or more of past calls were late. The tools enforce the budget, so the agent cannot overspend. The floor is reported in every briefing and the agent is told to honour it, but the code does not force it.
 - **No look-ahead:** the replay shows a call only after it arrives, and its outcome only once the ambulance arrives on the replay clock (`tests/test_shift_offline.py` checks this).
 - **Data:** 11,820 real priority 3 calls, 1 Jan to 24 Mar 2026 (`assets/shift_calls.csv.gz`). These are Project 1 test calls, never used for training. `build_shift_data.py` rebuilds every PITT feature from the Project 1 data and checks that 12 known calls match exactly.
 - **Single-call assistant:** the earlier version, which explains one call, is still in `pitt_agent.py` and `app.py`. See `docs/single_call_assistant.md`.
