@@ -24,7 +24,7 @@ event: a new call, or a call reaching 15 min ──> briefing: new calls, calls 
 - **Budget:** 20% of the calls expected in the shift (the Project 1 alert budget). **Slow-area floor:** a quarter of the budget goes to neighbourhoods where half or more of past calls were late. The tools enforce the budget, so the agent cannot overspend. The floor is reported in every briefing and the agent is told to honour it, but the code does not force it.
 - **No look-ahead:** the replay shows a call only after it arrives, and its outcome only once the ambulance arrives on the replay clock (`tests/test_shift_offline.py` checks this).
 - **Data:** 11,820 real priority 3 calls, 1 Jan to 24 Mar 2026 (`assets/shift_calls.csv.gz`). These are Project 1 test calls, never used for training. `build_shift_data.py` rebuilds every PITT feature from the Project 1 data and checks that 12 known calls match exactly.
-- **Single-call assistant:** the earlier version, which explains one call, is still in `pitt_agent.py` and `app.py`. See `docs/single_call_assistant.md`.
+- **Single-call assistant:** the earlier version, which explains one call, is still in `pitt_agent.py` and `pages/1_Single_call.py`. See `docs/single_call_assistant.md`.
 
 ## Results: 82 evening shifts (16:00-20:00), averages per shift
 
@@ -43,7 +43,7 @@ event: a new call, or a call reaching 15 min ──> briefing: new calls, calls 
 
 1. Python 3.13: `pip install -r requirements.txt`. Put a Claude API key in `.env` (copy `.env.example`).
 2. `python tests/test_shift_offline.py` and `python tests/test_offline.py`: checks without a key.
-3. `streamlit run app.py`, then open the **Shift replay** page. Pick a day and start hour and step from event to event, approving or rejecting backup requests. `Play back a saved run` shows runs saved in `outputs/shift_runs/` without a key.
+3. `streamlit run app.py`: four pages. **Overview** (the project for SFFD leadership), **Shift agent** (pick a day and start hour, step from event to event, approve or reject backup requests), **Single-call assistant** (the 12 test calls) and **Results** (the table above). Saved runs and answers in `outputs/` work without a key.
 4. `python evaluate_shift.py [--agent --shifts N]`: the table above; with `--agent`, also runs the agent and saves each run.
 
 ## Limitations

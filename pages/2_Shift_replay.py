@@ -28,6 +28,7 @@ except Exception:
 from pitt_agent import DEFAULT_MODEL, make_client  # noqa: E402
 from shift_agent import run_tick  # noqa: E402
 from shift_replay import ShiftReplay, load_stream  # noqa: E402
+from app_common import footer  # noqa: E402
 
 st.set_page_config(page_title="PITT shift replay", page_icon="🚑", layout="wide")
 KIND_LABEL = {"backup": "BACKUP", "overdue_backup": "OVERDUE", "review": "REVIEW"}
@@ -88,6 +89,7 @@ if mode == "Play back a saved run":
     if upto == n:
         st.subheader("End of shift: what actually happened")
         show_report(run["report"])
+    footer()
     st.stop()
 
 # ---------------------------------------------------------------- live agent
@@ -174,3 +176,5 @@ with right:
 if shift.finished():
     st.subheader("End of shift: what actually happened")
     show_report(shift.report())
+
+footer()
