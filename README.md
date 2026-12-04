@@ -1,116 +1,55 @@
-# PITT dispatch assistant
+# PITT shift agent
 
 15.071 The AI Edge (MIT Sloan), Fall 2026 · Project 2 · Team: Amy, Koushik, Lara, Rakesh, Suraj
 
-An AI agent that turns a PITT risk score into a short, explained recommendation for a San Francisco Fire Department dispatcher. It builds on Project 1 (PITT, the Patients In Time Tool).
+An AI agent that watches a San Francisco Fire Department dispatch shift and decides where to spend a limited budget of early backups. It builds on Project 1's PITT (Patients In Time Tool), which scores each priority 3 medical call for the risk that the first ambulance takes more than 10 minutes to arrive.
 
-## Problem
-
-Project 1 produced a model that flags the emergency medical calls most likely to wait more than 10 minutes for an ambulance. A bare score does not tell a dispatcher why a call is flagged, what the policy says to do, or how to treat calls from slow areas that fall below the cut-off. The assistant answers those questions for each call, in under 120 words.
-
-## How it works
+## Architecture
 
 ```
-call record ──> language model (Claude) ──> recommendation for the dispatcher
-                     │   ▲
-          tool calls │   │ tool results
-                     ▼   │
-   1. get_risk_score      runs the trained PITT model on the call
-   2. get_area_history    late rates for the neighbourhood and hour, 2022-2024
-   3. search_guidance     retrieves passages from five reference documents
+event: a new call, or a call reaching 15 min ──> briefing: new calls, calls still waiting, budget left, recent log
+                                        │
+                                        ▼
+                          Claude (shift agent, shift_agent.py)
+            reads ─┬─ score_calls        PITT model on the new calls
+                   ├─ call_details       one call's record
+                   ├─ get_area_history   late rates by neighbourhood and hour, 2022-2024
+                   └─ search_guidance    retrieval over 5 policy documents (knowledge/)
+            acts  ─┬─ request_backup     uses the shift budget ──> dispatcher approves or rejects
+                   ├─ escalate_overdue   call waiting 15+ min, outside the budget
+                   ├─ flag_for_review    slow-area or close calls
+                   └─ write_log          memory carried to the next briefing
 ```
 
-1. The agent receives the call record a dispatcher would see: location, time, priority, system load and weather. The outcome is never included.
-2. The language model decides which tools to call and reads the results. It may take up to six steps.
-3. It applies a fixed decision rule and writes the answer in a fixed format.
+- **Budget:** 20% of the calls expected in the shift (the Project 1 alert budget). **Slow-area floor:** a quarter of the budget goes to neighbourhoods where half or more of past calls were late. The tools enforce the budget, so the agent cannot overspend. The floor is reported in every briefing and the agent is told to honour it, but the code does not force it.
+- **No look-ahead:** the replay shows a call only after it arrives, and its outcome only once the ambulance arrives on the replay clock (`tests/test_shift_offline.py` checks this).
+- **Data:** 11,820 real priority 3 calls, 1 Jan to 24 Mar 2026 (`assets/shift_calls.csv.gz`). These are Project 1 test calls, never used for training. `build_shift_data.py` rebuilds every PITT feature from the Project 1 data and checks that 12 known calls match exactly.
+- **Simulated dispatch feed (terminal only):** `cad_simulator.py` stands in for the city's dispatch system (CAD). It runs as its own program and pushes events (new call, ambulance on scene, clock) to `feed/cad_feed.jsonl`, either replaying a real 2026 shift or generating new calls (2026 hourly volumes, each call copied from a real one at the same hour). `cad_feed.py` is the agent's side: it reads the events as they arrive, scores each call and decides. In a deployment only the simulator would be swapped for the real CAD feed.
+- **Single-call assistant:** the earlier version, which explains one call, is still in `pitt_agent.py` and `single_call_app.py` (`streamlit run single_call_app.py`). See `docs/single_call_assistant.md`.
 
-| Situation | Recommendation |
-|---|---|
-| PITT alert (risk score at or above the frozen cut-off, the riskiest 20% of calls) | BACKUP |
-| No alert, and the neighbourhood is a slow area (half or more of 2022-2024 calls late) | REVIEW |
-| Otherwise | STANDARD |
+## Results: 82 evening shifts (16:00-20:00), averages per shift
 
-The REVIEW outcome implements the equity floor proposed in Project 1: calls from slow areas are not treated as low risk only because they fall below the cut-off.
+| Policy | Backups (budget 6) | Backups on calls that were late | Late calls flagged | Overdue escalations |
+|---|---|---|---|---|
+| Every PITT alert, no budget | 7.8 | 4.9 | 4.9 | 0 |
+| PITT alerts, first come, until budget runs out | 5.3 | 3.3 | 3.3 | 0 |
+| Written budget rule (pacing, floor, review, overdue) | 5.0 | 3.3 | 5.6 | 3.2 |
 
-**Design choices**
+- PITT raises about 7.8 alerts per shift against a budget of 6, so someone has to choose. Picking the best 6 alerts with hindsight would catch 3.9 late calls; first come catches 3.3. Choosing well among alerts has limited upside.
+- The larger gain is watching calls after dispatch: about three calls per shift are still waiting at 15 minutes, and **one in three of them went on to wait 20 minutes or more**.
 
-- **Model:** Claude Sonnet 5.5 through the Claude API (`claude-sonnet-5-5`). Set `PITT_LLM_MODEL` to use another model.
-- **Tools, not free text, for numbers:** the risk score always comes from the PITT model. The prompt forbids the language model from estimating it.
-- **Retrieval:** the five documents in `knowledge/` are split into passages and matched to the query with TF-IDF. The documents restate the Project 1 deck and README, with the source noted in each.
-- **Prompt:** in `pitt_agent.py` (`SYSTEM_PROMPT`). It sets the order of tool calls, the decision rule, the output format and the word limit.
+**Shift agent, demo shift (Fri 13 Feb 2026, 16:00-20:00, Claude Sonnet 5.5):** 33 calls, 13 late, 11 PITT alerts for a budget of 6. The agent is woken the moment each call arrives and decides in a median of 6 seconds (longest 10). It used 5 of 6 backups, 2 of them on calls that turned out late (first come: 2), 3 in slow areas (floor: 2); it held the last one rather than spend it on a marginal alert. It flagged 9 calls for review and escalated 3 calls at exactly 15 minutes, among them one PITT had scored low (39.5%); that patient waited 20.6 minutes. 36 briefings, 125 tool calls. Saved in `outputs/shift_runs/`. One shift shows behaviour, not a measured improvement.
 
-## Files
+## Setup and usage
 
-| File | Purpose |
-|---|---|
-| `demo.ipynb` | Walk-through: the tools, one call end to end, then the evaluation |
-| `pitt_agent.py` | The agent loop and the prompt |
-| `pitt_tools.py` | The three tools |
-| `evaluate.py` | Runs the 12 sample calls and checks every answer |
-| `tests/test_offline.py` | Checks that run without an API key |
-| `knowledge/` | Five reference documents used for retrieval |
-| `assets/` | Trained PITT model, area history table, score cut-offs, 12 sample calls |
-| `build_assets.py` | Rebuilds `assets/` from the Project 1 repository |
-
-## Setup
-
-1. Python 3.13. Create a virtual environment and run `pip install -r requirements.txt`.
-2. Get a Claude API key from the Claude Console (platform.claude.com).
-3. Copy `.env.example` to `.env` and paste the key after `ANTHROPIC_API_KEY=`. The notebook can also do this for you. The key is never committed.
-4. Optional: `python build_assets.py "<path to the Project 1 repository>"` rebuilds `assets/`. The built files are already included.
-
-## Usage
-
-- **Check the installation, no key needed:** `python tests/test_offline.py`
-- **Demo:** open `demo.ipynb` and choose Run All.
-- **Evaluation from the command line:** `python evaluate.py`
-- **One call in Python:**
-
-```python
-from pitt_agent import run_assistant
-result = run_assistant("262923405", verbose=True)
-print(result["answer"])
-```
-
-## Evaluation
-
-`evaluate.py` runs the assistant on 12 real calls from the 2026 test set, chosen to cover clear alerts, false alarms, scores just above and below the cut-off, slow-area calls without an alert, and low-risk calls. For each answer it checks automatically whether the assistant:
-
-- called all three tools
-- cited a reference document it actually retrieved
-- followed the output format
-- gave the recommendation the decision rule requires
-- quoted the risk score correctly
-- stayed within the word limit
-- used only numbers found in the call record or the tool results
-
-Results are saved to `outputs/evaluation_results.csv`, with two blank columns for a person to rate each answer, and to `outputs/evaluation_transcripts.md`, which shows every tool call and answer. The offline test confirms that these checks pass for a rule-following stand-in and fail for one that breaks the rules.
-
-### Version 1 results and what we changed
-
-The first run (saved as `outputs/v1_*`) gave the recommendation the rule requires on 12 of 12 calls, quoted the risk score correctly on 12 of 12, and stayed within the word limit on 12 of 12. Reading the answers showed four problems:
-
-| Problem found in version 1 | Change in version 2 |
-|---|---|
-| The assistant searched the reference documents on only 1 of 12 calls, because the prompt made it optional | Retrieval is required, and the answer has a POLICY line naming the document used |
-| On an upgraded call it read "initial priority 2" as a reason to doubt the score, when upgraded calls are a known delay factor | The call record now explains the initial priority in words |
-| On low-risk calls it suggested watching the call because of busy ambulances or rain, without support | The prompt forbids presenting a fact as a risk factor without support from a tool or document |
-| It quoted a 65% late rate for a neighbourhood with only 69 past calls | The history tool flags small samples and the prompt says not to use them |
-
-The number check in version 1 also wrongly flagged correct figures, such as the year in "riskier than 98% of 2025 calls". That was a fault in the checker and is fixed.
-
-One failure cannot be fixed in the assistant: it inherits PITT's misses. A call scored at 14% risk received STANDARD, and that patient waited 51 minutes.
-
-### Version 2 results
-
-After the four fixes above, all 12 of 12 calls pass every automated check: all three tools used, the required output format, the recommendation the decision rule requires, the risk score quoted correctly, the word limit respected, no unsupported numbers, and a POLICY line citing a document the assistant actually retrieved. The two calls affected by the version 1 problems (an upgraded-priority call, and a call in a 69-call neighbourhood) now read correctly: the upgrade is explained rather than treated as a doubt, and the small sample is named and left out of the reasoning.
-
+1. Python 3.13: `pip install -r requirements.txt`. Put a Claude API key in `.env` (copy `.env.example`).
+2. `python tests/test_shift_offline.py` and `python tests/test_offline.py`: checks without a key.
+3. `streamlit run app.py`: two pages, no API key needed. **Live shift** plays a real 2026 evening shift on a clock, with Claude's recorded decisions appearing as each call arrives; **Results** compares the agent with first come over every evening shift.
+4. Simulated dispatch feed, in two terminals: `python cad_simulator.py --generate --busy 1.5` pushes new calls, and `python cad_feed.py [--claude]` decides as they arrive.
+5. `python evaluate_shift.py [--agent --shifts N]`: the table above; with `--agent`, also runs the agent and saves each run.
 
 ## Limitations
 
-- **Risk, not cause.** PITT predicts which calls are likely to be late. Neither PITT nor the assistant shows that sending backup shortens the wait.
-- **Small evaluation.** Twelve calls show how the assistant behaves. They do not measure how often it is right.
-- **Automatic checks are mechanical.** They catch a wrong label or an invented number. They do not judge whether the reasons are the most useful ones.
-- **The slow-area floor is a proposal.** Its size has not been set, so REVIEW flags the call without saying what the dispatcher should do.
-- **Prototype only.** Calls come from a file of past calls. A live system would need a connection to the dispatch software, a response-time budget and human oversight.
-- **Reference documents are short.** They cover the team's Project 1 findings, not the department's full protocols.
+- **Replay, not live:** a deployment would read from the dispatch system. The agent's decisions do not change the replayed history, so the results show which calls it would flag, not that backup shortens waits.
+- **Small, single-season test:** winter 2026 only (the Giants home-game feature is 0 for all of it).
+- **Floor size and the 15-minute overdue mark are assumptions** for the city to set. REVIEW and OVERDUE say what to look at, not which unit to send.
